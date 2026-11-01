@@ -17,6 +17,8 @@
 #include "platform/ch32/iopins.h"
 #elif defined(ZHELE_PLATFORM_NIIET)
 #include "platform/niiet/iopins.h"
+#elif defined(ZHELE_PLATFORM_BAIKAL)
+#include "platform/baikal/iopins.h"
 #else
 #error "Zhele: unsupported platform. Define ZHELE_PLATFORM_XX or include CMSIS device headers."
 #endif
