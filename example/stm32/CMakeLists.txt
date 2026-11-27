@@ -1,7 +1,7 @@
 # STM32-only examples
 
-stm32_fetch_cmsis(C0 F0 F1 F4 G0 G4 H5)
-find_package(CMSIS COMPONENTS STM32C011F6 STM32F0 STM32F1 STM32F4 STM32G0 STM32G474CE STM32H503CB REQUIRED)
+stm32_fetch_cmsis(C0 F0 F1 F4 G0 G4 H5 L4)
+find_package(CMSIS COMPONENTS STM32C011F6 STM32F0 STM32F1 STM32F4 STM32G0 STM32G474CE STM32H503CB STM32L476RG REQUIRED)
 
 add_subdirectory(Adc)
 add_subdirectory(Clock)
@@ -15,6 +15,7 @@ add_subdirectory(Gpio)
 add_subdirectory(I2c)
 add_subdirectory(Spi)
 add_subdirectory(Timer)
+add_subdirectory(Tsc)
 add_subdirectory(Usart)
 add_subdirectory(Usb)
 add_subdirectory(WatchDog)
