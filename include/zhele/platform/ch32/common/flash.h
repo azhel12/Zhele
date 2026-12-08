@@ -41,11 +41,18 @@ namespace Zhele
         static void ConfigureFrequence(uint32_t frequence);
 
         /**
-         * @brief Returns total flash size
+         * @brief Returns the size of user flash
          *
+         * @details Define ZHELE_FLASH_SIZE in bytes to override the device default.
          * @returns Flash size in bytes
         */
         static constexpr uint32_t FlashSize();
+
+        /** @brief Whether the dual-bank boot API is available for this device. */
+        static constexpr bool DualBankSupport();
+
+        /** @brief Returns whether user flash is configured in dual-bank mode. */
+        static constexpr bool IsDualBank();
 
         /**
          * @brief Returns flash page (erase granularity) size

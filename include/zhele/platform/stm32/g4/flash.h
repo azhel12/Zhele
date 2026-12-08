@@ -29,8 +29,8 @@ namespace Zhele
 {
     namespace Private
     {
-        /// Category 3/4 devices run dual bank (2 KB pages) when OPTR.DBANK = 1 (factory default),
-        /// single bank (4 KB pages) otherwise. Category 2 devices (G431/G441) are always single bank, 2 KB pages.
+        /// Category 3 devices run dual bank (2 KB pages) when OPTR.DBANK = 1 (factory default),
+        /// single bank (4 KB pages) otherwise.
         inline bool FlashIsDualBank()
         {
 #if defined (FLASH_OPTR_DBANK)
@@ -39,6 +39,11 @@ namespace Zhele
             return false;
 #endif
         }
+
+#if defined (FLASH_OPTR_DBANK)
+        // RM0440: the upper bank starts here even on 128 KiB and 256 KiB devices.
+        inline constexpr uint32_t FlashUpperBankOffset = 0x40000u;
+#endif
 
         /// Instruction and data caches must be reset after flash contents change (RM0440, flash cache management);
         /// a cache may be reset only while it is disabled.
@@ -95,7 +100,7 @@ namespace Zhele
      *
      * @details
      * Category 2 devices (G431/G441) have 2 KB pages.
-     * Category 3/4 devices (G47x/G48x/G49x) have 2 KB pages in dual bank mode (DBANK = 1, default)
+     * Category 3 devices (G47x/G48x) have 2 KB pages in dual bank mode (DBANK = 1, default)
      * and 4 KB pages in single bank mode.
      */
     inline constexpr uint32_t Flash::PageSize(unsigned)
@@ -112,10 +117,42 @@ namespace Zhele
         return FlashSize() / PageSize(0);
     }
 
+#if defined (FLASH_OPTR_BFB2)
+    inline bool Flash::IsDualBank()
+    {
+        return Private::FlashIsDualBank();
+    }
+#endif
+
+#if defined (FLASH_OPTR_DBANK)
+    inline constexpr uint32_t Flash::PageAddress(unsigned page)
+    {
+        const uint32_t offset = page * PageSize(page);
+        if (Private::FlashIsDualBank())
+        {
+            const uint32_t bankSize = FlashSize() / 2;
+            if (offset >= bankSize)
+                return FLASH_BASE + Private::FlashUpperBankOffset + (offset - bankSize);
+        }
+
+        return FLASH_BASE + offset;
+    }
+#endif
+
     inline constexpr unsigned Flash::AddressToPage(const void* address)
     {
         uint32_t offset = reinterpret_cast<uint32_t>(address) - FLASH_BASE;
 
+#if defined (FLASH_OPTR_DBANK)
+        if (Private::FlashIsDualBank())
+        {
+            const uint32_t bankSize = FlashSize() / 2;
+            if (offset >= Private::FlashUpperBankOffset)
+                offset -= Private::FlashUpperBankOffset - bankSize;
+            else if (offset >= bankSize)
+                return PageCount();
+        }
+#endif
         return offset / PageSize(0);
     }
 
@@ -136,11 +173,17 @@ namespace Zhele
         if (Private::FlashIsDualBank())
         {
             const uint32_t pagesPerBank = PageCount() / 2;
-            if (page >= pagesPerBank)
-            {
-                cr |= FLASH_CR_BKER;
+            const bool upperBank = page >= pagesPerBank;
+            if (upperBank)
                 page -= pagesPerBank;
-            }
+
+            // BKER selects the physical bank, while page numbers follow the current address mapping.
+        #if defined (SYSCFG_MEMRMP_FB_MODE)
+            if (upperBank != Private::FlashBanksAreSwapped())
+        #else
+            if (upperBank)
+        #endif
+                cr |= FLASH_CR_BKER;
         }
 #endif
         FLASH->CR |= cr | (page << FLASH_CR_PNB_Pos);

@@ -17,6 +17,16 @@ namespace Zhele
         return (address & AliasMask) | FLASH_BASE;
     }
 
+    inline constexpr bool Flash::DualBankSupport()
+    {
+        return false;
+    }
+
+    inline constexpr bool Flash::IsDualBank()
+    {
+        return false;
+    }
+
     inline constexpr uint32_t Flash::PageCount()
     {
         return FlashSize() / PageSize(0);

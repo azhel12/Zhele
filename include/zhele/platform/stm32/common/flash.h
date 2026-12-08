@@ -41,6 +41,45 @@ namespace Zhele
         */
         static constexpr uint32_t FlashSize();
 
+        /** @brief Whether the dual-bank boot API is available for this device. */
+        static constexpr bool DualBankSupport();
+
+#if defined (FLASH_OPTR_BFB2) || defined (FLASH_OPTCR_BFB2)
+        /** @brief Flash bank to prefer when booting from user flash. */
+        enum class BootBank
+        {
+            First,
+            Second
+        };
+
+        /** @brief Returns whether the flash is configured in dual-bank mode. */
+        static bool IsDualBank();
+
+        /** @brief Returns the configured preference. The boot ROM selects the actual boot bank. */
+        static BootBank GetPreferredBootBank();
+
+        /** @brief Returns the physical user flash bank currently mapped at FLASH_BASE. */
+        static BootBank GetMappedBootBank();
+
+        /**
+         * @brief Programs the preferred boot bank and preserves the other option bits.
+         * @details Call with exclusive access to the flash controller. Apply the change with
+         *          ReloadOptionBytes() on L4/G4 or a reset that reloads option bytes on F4.
+         * @returns true if the option was already set to the requested value or programming succeeded.
+         *          Returns false in single-bank mode, for an invalid bank or if programming fails.
+         */
+        static bool SetPreferredBootBank(BootBank bank);
+#endif
+
+#if defined (FLASH_OPTR_BFB2)
+        /**
+         * @brief Reloads option bytes and resets the device.
+         * @details Call with exclusive access to the flash controller.
+         * @returns false if execution continues after the reload request or unlocking fails.
+         */
+        static bool ReloadOptionBytes();
+#endif
+
         /**
          * @brief Returns flash page flash size
          * 
@@ -67,9 +106,9 @@ namespace Zhele
         /**
          * @brief Calculates page number by address
          * 
-         * @param page Page number
+         * @param address Flash address
          * 
-         * @returns Page address
+         * @returns Page number
         */
         static constexpr unsigned AddressToPage(const void* address);
 
@@ -145,6 +184,10 @@ namespace Zhele
         static bool WriteFlash(void* dst, const void* src, unsigned size);
 
     private:
+#if defined (FLASH_OPTR_BFB2) || defined (FLASH_OPTCR_BFB2)
+        static bool UnlockOptionBytes();
+#endif
+
         /**
          * @brief Block execution while flash busy
          * 
