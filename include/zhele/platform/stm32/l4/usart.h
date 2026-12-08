@@ -107,8 +107,8 @@ namespace Zhele
         using Usart2TxPins = IO::PinList<IO::Pa2, IO::Pd5>;
         using Usart2RxPins = IO::PinList<IO::Pa3, IO::Pd6>;
 
-        using Usart3TxPins = IO::PinList<IO::Pb10, IO::Pc10, IO::Pd8>;
-        using Usart3RxPins = IO::PinList<IO::Pb11, IO::Pc11, IO::Pd9>;
+        using Usart3TxPins = IO::PinList<IO::Pb10, IO::Pc10, IO::Pd8, IO::Pc4>;
+        using Usart3RxPins = IO::PinList<IO::Pb11, IO::Pc11, IO::Pd9, IO::Pc5>;
 
         using Uart4TxPins = IO::PinList<IO::Pa0, IO::Pc10>;
         using Uart4RxPins = IO::PinList<IO::Pa1, IO::Pc11>;
