@@ -1,6 +1,6 @@
 /**
  * @file
- * Implemets clocks for stm32f4 series
+ * Implements clocks for STM32L4 series
  * 
  * @author Alexey Zhelonkin (based on Konstantin Chizhov)
  * @date 2020
@@ -26,14 +26,14 @@ namespace Zhele::Clock
 
     inline unsigned PllClock::GetDivider()
     {
-        return PllM::Get();
+        return PllM::Get() + 1;
     }
 
     template<unsigned divider>
     inline void PllClock::SetDivider()
     {
-        static_assert(2 <= divider && divider <= PllM::MaxValue, "Invalide divider value");
-        PllM::Set(divider);
+        static_assert(1 <= divider && divider <= PllM::MaxValue + 1, "Invalid PLLM divider");
+        PllM::Set(divider - 1);
     }
 
     inline unsigned PllClock::GetMultipler()
@@ -51,29 +51,27 @@ namespace Zhele::Clock
     template<PllClock::ClockSource clockSource>
     inline void PllClock::SelectClockSource()
     {
-        RCC->PLLCFGR = clockSource == External
-            ? RCC->PLLCFGR  | RCC_PLLCFGR_PLLSRC_HSE
-            : RCC->PLLCFGR  & ~RCC_PLLCFGR_PLLSRC;
+        RCC->PLLCFGR = (RCC->PLLCFGR & ~RCC_PLLCFGR_PLLSRC)
+            | (clockSource == External ? RCC_PLLCFGR_PLLSRC_HSE : RCC_PLLCFGR_PLLSRC_HSI);
     }
 
     inline PllClock::ClockSource PllClock::GetClockSource()
     {
-        return RCC->PLLCFGR & RCC_PLLCFGR_PLLSRC_HSE
+        return (RCC->PLLCFGR & RCC_PLLCFGR_PLLSRC) == RCC_PLLCFGR_PLLSRC_HSE
             ? ClockSource::External
             : ClockSource::Internal;
     }
 
     inline unsigned PllClock::GetSystemOutputDivider()
     {
-        return (PllP::Get() >> 2) + 2;
+        return (PllR::Get() + 1) * 2;
     }
     
     template<unsigned divider>
     inline void PllClock::SetSystemOutputDivider()
     {
         static_assert(divider == 2 || divider == 4 || divider == 6 || divider == 8, "Divider can be one of 2, 4, 6, 8");
-        static constexpr uint8_t pllpValue = (divider - 2) >> 1;
-        PllP::Set(pllpValue);
+        PllR::Set(divider / 2 - 1);
     }
 
     inline unsigned PllClock::GetUsbOutputDivider()

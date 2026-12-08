@@ -104,13 +104,52 @@ namespace Zhele::Clock
     constexpr ClockFrequenceT HsiClock::ClockFreq() { return SrcClockFreq(); }
 #endif
 
+#if defined(RCC_CR_MSIRGSEL) && defined(RCC_CSR_MSISRANGE)
+    inline bool MsiClock::Enable()
+    {
+        return ClockBase::EnableClockSource(RCC_CR_MSION, RCC_CR_MSIRDY);
+    }
+
+    inline bool MsiClock::Disable()
+    {
+        return ClockBase::DisableClockSource(RCC_CR_MSION, RCC_CR_MSIRDY);
+    }
+
+    inline ClockFrequenceT MsiClock::SrcClockFreq()
+    {
+        constexpr ClockFrequenceT Frequencies[] = {
+            100000, 200000, 400000, 800000, 1000000, 2000000,
+            4000000, 8000000, 16000000, 24000000, 32000000, 48000000
+        };
+        const auto control = RccCrReg::Get();
+        const auto range = (control & RCC_CR_MSIRGSEL)
+            ? (control & RCC_CR_MSIRANGE) >> RCC_CR_MSIRANGE_Pos
+            : (RccCsrReg::Get() & RCC_CSR_MSISRANGE) >> RCC_CSR_MSISRANGE_Pos;
+        return range < sizeof(Frequencies) / sizeof(Frequencies[0]) ? Frequencies[range] : 0;
+    }
+
+    constexpr unsigned MsiClock::GetDivider() { return 1; }
+    constexpr unsigned MsiClock::GetMultipler() { return 1; }
+    inline ClockFrequenceT MsiClock::ClockFreq() { return SrcClockFreq(); }
+#endif
+
 // PLL bodies are gated on RCC_CFGR_SWS_PLL: families without a PLL (e.g. C0) leave it
 #if defined(RCC_CFGR_SWS_PLL)
     inline ClockFrequenceT PllClock::SrcClockFreq()
     {
+#if defined(RCC_PLLCFGR_PLLSRC_MSI) && defined(RCC_CR_MSIRGSEL) && defined(RCC_CSR_MSISRANGE)
+        switch (RCC->PLLCFGR & RCC_PLLCFGR_PLLSRC)
+        {
+            case RCC_PLLCFGR_PLLSRC_MSI: return MsiClock::ClockFreq();
+            case RCC_PLLCFGR_PLLSRC_HSI: return HsiClock::ClockFreq();
+            case RCC_PLLCFGR_PLLSRC_HSE: return HseClock::ClockFreq();
+        }
+        return 0;
+#else
         return GetClockSource() == External
             ? HseClock::ClockFreq()
             : HsiClock::ClockFreq();
+#endif
     }
 
     inline ClockFrequenceT PllClock::ClockFreq()
@@ -225,6 +264,9 @@ namespace Zhele::Clock
         uint32_t clockSrc = RccCfgrReg::Get() & RCC_CFGR_SWS;
         switch (clockSrc)
         {
+#if defined(RCC_CFGR_SWS_MSI) && defined(RCC_CR_MSIRGSEL) && defined(RCC_CSR_MSISRANGE)
+            case RCC_CFGR_SWS_MSI: return MsiClock::ClockFreq();
+#endif
             case RCC_CFGR_SWS_HSI: return HsiClock::ClockFreq();
             case RCC_CFGR_SWS_HSE: return HseClock::ClockFreq();
 #if defined(RCC_CFGR_SWS_PLL)

@@ -189,6 +189,53 @@ namespace Zhele
             static bool Disable();
         };
 
+#if defined(RCC_CR_MSIRGSEL) && defined(RCC_CSR_MSISRANGE)
+        /**
+         * @brief Implements the multi-speed internal clock source
+         */
+        class MsiClock : public ClockBase<>
+        {
+        public:
+            /**
+             * @brief Reads the MSI oscillator frequency from the active RCC range.
+             * @return Frequency in Hz, or zero for a reserved range.
+             */
+            static ClockFrequenceT SrcClockFreq();
+
+            /**
+             * @brief Returns the MSI output divider.
+             * @return Always 1.
+             */
+            static constexpr unsigned GetDivider();
+
+            /**
+             * @brief Returns the MSI output multiplier.
+             * @return Always 1.
+             */
+            static constexpr unsigned GetMultipler();
+
+            /**
+             * @brief Returns the MSI output frequency.
+             * @return Frequency in Hz, or zero for a reserved range.
+             */
+            static ClockFrequenceT ClockFreq();
+
+            /**
+             * @brief Enables the MSI oscillator and waits for it to become ready.
+             * @retval true The oscillator is ready.
+             * @retval false The oscillator did not become ready before the timeout.
+             */
+            static bool Enable();
+
+            /**
+             * @brief Disables the MSI oscillator and waits for its ready flag to clear.
+             * @retval true The ready flag cleared.
+             * @retval false The ready flag was still set at the timeout.
+             */
+            static bool Disable();
+        };
+#endif
+
         /**
          * @brief Implements Pll clock source
          */

@@ -365,11 +365,15 @@ namespace Zhele
         template<uint8_t channel>
         void DMAMODULE_TEMPLATE_QUALIFIER::SetChannelSelect(uint8_t channelSelect)
         {
+            static_assert(channel >= 1 && channel <= 7);
             static const uint32_t ChannelSelectRegisterOffset = 0x0a8;
 
-            *(reinterpret_cast<uint32_t*>(_DmaRegs::Get()) + ChannelSelectRegisterOffset) = 
-                (*(reinterpret_cast<uint32_t*>(_DmaRegs::Get()) + ChannelSelectRegisterOffset) & ~(0xf << 4 * channel)) 
-                | (channelSelect << 4 * channel);
+            *reinterpret_cast<volatile uint32_t*>(
+                reinterpret_cast<uintptr_t>(_DmaRegs::Get()) + ChannelSelectRegisterOffset) =
+                (*reinterpret_cast<volatile uint32_t*>(
+                    reinterpret_cast<uintptr_t>(_DmaRegs::Get()) + ChannelSelectRegisterOffset)
+                    & ~(0xfu << (4 * (channel - 1))))
+                | ((channelSelect & 0xfu) << (4 * (channel - 1)));
         }
     #endif
 }
