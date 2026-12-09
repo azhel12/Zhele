@@ -190,6 +190,13 @@ namespace Zhele::Clock
     }
 #endif
 
+#if defined (STM32L4) && !defined (PWR_CR5_R1MODE)
+    namespace Detail
+    {
+        inline bool PrepareL4Voltage(ClockFrequenceT frequence);
+    }
+#endif
+
     template<SysClock::ClockSource clockSource>
     inline SysClock::ErrorCode SysClock::SelectClockSource()
     {
@@ -227,7 +234,17 @@ namespace Zhele::Clock
             static_assert(false, "Invalid clock source");
         }
 
+#if defined (STM32L4) && !defined (PWR_CR5_R1MODE)
+        if (!Detail::PrepareL4Voltage(resultFrequence))
+            return ClockSelectFailed;
+#endif
+
         Flash::ConfigureFrequence(resultFrequence);
+
+#if defined (STM32L4) && !defined (PWR_CR5_R1MODE)
+        if (!Private::WaitForL4FlashLatency(resultFrequence))
+            return ClockSelectFailed;
+#endif
 
 #if defined (STM32G4)
         // RM0440 §7.2.7: when switching SYSCLK above 80 MHz, HCLK must go through /2 for at least 1 us

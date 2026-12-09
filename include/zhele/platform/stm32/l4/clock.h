@@ -71,6 +71,7 @@ namespace Zhele::Clock
     inline void PllClock::SetSystemOutputDivider()
     {
         static_assert(divider == 2 || divider == 4 || divider == 6 || divider == 8, "Divider can be one of 2, 4, 6, 8");
+        RCC->PLLCFGR |= RCC_PLLCFGR_PLLREN;
         PllR::Set(divider / 2 - 1);
     }
 
@@ -249,6 +250,32 @@ namespace Zhele::Clock
     using LPTim1Clock = ClockControl<PeriphClockEnable11, RCC_APB1ENR1_LPTIM1EN, Apb1Clock>;
     using LpUart1Clock = ClockControl<PeriphClockEnable12, RCC_APB1ENR2_LPUART1EN, Apb1Clock>;
     using LpTim2Clock = ClockControl<PeriphClockEnable12, RCC_APB1ENR2_LPTIM2EN, Apb1Clock>;
+
+#if !defined (PWR_CR5_R1MODE)
+    namespace Detail
+    {
+        inline bool PrepareL4Voltage(ClockFrequenceT frequence)
+        {
+            if (frequence == 0 || frequence > 80000000u)
+                return false;
+
+            PwrClock::Enable();
+            (void)RCC->APB1ENR1;
+            const uint32_t power = PWR->CR1;
+            if ((power & PWR_CR1_LPR) != 0 && frequence > 2000000u)
+                return false;
+
+            const uint32_t vos = power & PWR_CR1_VOS;
+            if (vos != PWR_CR1_VOS_0 && (vos != PWR_CR1_VOS_1 || frequence > 26000000u))
+                PWR->CR1 = (power & ~PWR_CR1_VOS) | PWR_CR1_VOS_0;
+
+            uint32_t timeout = 10000;
+            while ((PWR->SR2 & PWR_SR2_VOSF) != 0 && --timeout)
+                continue;
+            return timeout != 0;
+        }
+    }
+#endif
 
     using SysCfgCompClock = ClockControl<PeriphClockEnable2, RCC_APB2ENR_SYSCFGEN, Apb2Clock>;
     using FirewallClock = ClockControl<PeriphClockEnable2, RCC_APB2ENR_FWEN, Apb2Clock>;
