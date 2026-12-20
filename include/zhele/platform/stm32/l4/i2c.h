@@ -78,11 +78,11 @@ namespace Zhele
         using I2C1SclPins = IO::PinList<IO::Pb6, IO::Pb8>;
         using I2C1SdaPins = IO::PinList<IO::Pb7, IO::Pb9>;
 
-        using I2C2SdaPins = IO::PinList<IO::Pb10, IO::Pb13>;
-        using I2C2SclPins = IO::PinList<IO::Pb11, IO::Pb14>;
+        using I2C2SclPins = IO::PinList<IO::Pb10, IO::Pb13>;
+        using I2C2SdaPins = IO::PinList<IO::Pb11, IO::Pb14>;
 
-        using I2C3SdaPins = IO::PinList<IO::Pc0>;
-        using I2C3SclPins = IO::PinList<IO::Pc1>;
+        using I2C3SclPins = IO::PinList<IO::Pc0>;
+        using I2C3SdaPins = IO::PinList<IO::Pc1>;
 
         IO_STRUCT_WRAPPER(I2C1, I2C1Regs, I2C_TypeDef);
 #ifdef I2C2
