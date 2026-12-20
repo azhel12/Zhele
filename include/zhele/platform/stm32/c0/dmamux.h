@@ -4,7 +4,7 @@
  *
  * STM32C0 uses the same DMAMUX IP as STM32G0 with identical request line
  * numbers, so the request/sync input mapping is shared with the G0 port.
- * The only difference is the channel count (3 on C0).
+ * The DMA controller has 3, 5 or 7 channels depending on the part.
  *
  * @author Alexey Zhelonkin
  * @date 2026
@@ -66,12 +66,26 @@ namespace Zhele
         Tim1Ch4 = 23,
         Tim1TrigCom = 24,
         Tim1Up = 25,
+#ifdef TIM2
+        Tim2Ch1 = 26,
+        Tim2Ch2 = 27,
+        Tim2Ch3 = 28,
+        Tim2Ch4 = 29,
+        Tim2Trig = 30,
+        Tim2Up = 31,
+#endif
         Tim3Ch1 = 32,
         Tim3Ch2 = 33,
         Tim3Ch3 = 34,
         Tim3Ch4 = 35,
         Tim3Trig = 36,
         Tim3Up = 37,
+#ifdef TIM15
+        Tim15Ch1 = 40,
+        Tim15Ch2 = 41,
+        Tim15TrigCom = 42,
+        Tim15Up = 43,
+#endif
         Tim16Ch1 = 44,
         Tim16Com = 45,
         Tim16Up = 46,
@@ -82,6 +96,14 @@ namespace Zhele
         Usart1Tx = 51,
         Usart2Rx = 52,
         Usart2Tx = 53,
+#ifdef USART3
+        Usart3Rx = 54,
+        Usart3Tx = 55,
+#endif
+#ifdef USART4
+        Usart4Rx = 56,
+        Usart4Tx = 57,
+#endif
     };
 
     namespace Private
@@ -93,6 +115,18 @@ namespace Zhele
     using DmaMux1Channel1 = DmaMux1::Channel<0>;
     using DmaMux1Channel2 = DmaMux1::Channel<1>;
     using DmaMux1Channel3 = DmaMux1::Channel<2>;
+#ifdef DMA1_Channel4
+    using DmaMux1Channel4 = DmaMux1::Channel<3>;
+#endif
+#ifdef DMA1_Channel5
+    using DmaMux1Channel5 = DmaMux1::Channel<4>;
+#endif
+#ifdef DMA1_Channel6
+    using DmaMux1Channel6 = DmaMux1::Channel<5>;
+#endif
+#ifdef DMA1_Channel7
+    using DmaMux1Channel7 = DmaMux1::Channel<6>;
+#endif
 
 } // namespace Zhele
 

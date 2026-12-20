@@ -146,13 +146,28 @@ namespace Zhele
 
         IO_STRUCT_WRAPPER(USART1, Usart1Regs, USART_TypeDef);
         IO_STRUCT_WRAPPER(USART2, Usart2Regs, USART_TypeDef);
+#ifdef USART3
         IO_STRUCT_WRAPPER(USART3, Usart3Regs, USART_TypeDef);
+#endif
     #if defined(UART4)
         IO_STRUCT_WRAPPER(UART4, Uart4Regs, USART_TypeDef);
     #endif
     #if defined(UART5)
         IO_STRUCT_WRAPPER(UART5, Uart5Regs, USART_TypeDef);
     #endif
+#ifdef LPUART1
+        IO_STRUCT_WRAPPER(LPUART1, LpUart1Regs, USART_TypeDef);
+        struct LpUart1TxPins
+        {
+            using io_pins = IO::PinList<IO::Pa2>;
+            static constexpr std::array<uint8_t, 1> alt_functions{12};
+        };
+        struct LpUart1RxPins
+        {
+            using io_pins = IO::PinList<IO::Pa3>;
+            static constexpr std::array<uint8_t, 1> alt_functions{12};
+        };
+#endif
     }
 
     template<typename _DmaTx = void, typename _DmaRx = void>
@@ -161,8 +176,10 @@ namespace Zhele
     template<typename _DmaTx = void, typename _DmaRx = void>
     using Usart2 = Private::Usart<Private::Usart2Regs, USART2_IRQn, Clock::Usart2Clock, Private::Usart2TxPins, Private::Usart2RxPins, _DmaTx, _DmaRx>;
 
+#ifdef USART3
     template<typename _DmaTx = void, typename _DmaRx = void>
     using Usart3 = Private::Usart<Private::Usart3Regs, USART3_IRQn, Clock::Usart3Clock, Private::Usart3TxPins, Private::Usart3RxPins, _DmaTx, _DmaRx>;
+#endif
 
 #if defined (UART4)
     template<typename _DmaTx = void, typename _DmaRx = void>
@@ -176,6 +193,12 @@ namespace Zhele
 
     // LPUART1 is not supported yet: its baud rate register uses a different formula
     // (BRR = 256 * fck / baud, minimum 0x300) which UsartBase::SetBaud does not implement.
+
+#ifdef LPUART1
+    template<typename _DmaTx = void, typename _DmaRx = void>
+    using LpUart1 = Private::Usart<Private::LpUart1Regs, LPUART1_IRQn, Clock::LpUart1Clock,
+        Private::LpUart1TxPins, Private::LpUart1RxPins, _DmaTx, _DmaRx>;
+#endif
 }
 
 #endif //! ZHELE_PLATFORM_STM32_G4_USART_H

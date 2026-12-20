@@ -19,7 +19,7 @@
     #include "l4/rng.h"
 #endif
 #if defined(STM32G0)
-    #error STM32G0 does not support RNG
+    #include "g0/rng.h"
 #endif
 #if defined(STM32G4)
     #include "g4/rng.h"

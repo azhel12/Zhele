@@ -129,7 +129,9 @@ namespace Zhele
 
         IO_STRUCT_WRAPPER(SPI1, Spi1Regs, SPI_TypeDef);
         IO_STRUCT_WRAPPER(SPI2, Spi2Regs, SPI_TypeDef);
+#ifdef SPI3
         IO_STRUCT_WRAPPER(SPI3, Spi3Regs, SPI_TypeDef);
+#endif
     #if defined(SPI4)
         IO_STRUCT_WRAPPER(SPI4, Spi4Regs, SPI_TypeDef);
     #endif
@@ -245,6 +247,7 @@ namespace Zhele
         _DmaRx>;
     using Spi2NoDma = Spi2<>;
 
+#ifdef SPI3
     template<typename _DmaTx = void, typename _DmaRx = void>
     using Spi3 = Private::Spi<
         Private::Spi3Regs, 
@@ -256,6 +259,7 @@ namespace Zhele
         _DmaTx,
         _DmaRx>;
     using Spi3NoDma = Spi3<>;
+#endif
 
 #if defined(SPI4)
     template<typename _DmaTx = void, typename _DmaRx = void>

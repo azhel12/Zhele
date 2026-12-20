@@ -117,6 +117,7 @@ namespace Zhele
              */
             static void SelectHighFrequencyMode();
 
+#if defined(DAC_CR_WAVE1) && defined(DAC_CR_MAMP1)
             /**
              * @brief Enable noise wave generation
              * 
@@ -144,6 +145,7 @@ namespace Zhele
              *  Nothing
              */
             static void DisableWaveGeneration();
+#endif
 
             /**
              * @brief Write 8-bit data
@@ -190,7 +192,9 @@ namespace Zhele
     } // namespace Private
 #if defined (DAC1)
     using Dac1Channel1 = Private::DacBase<Private::Dac1Regs, Clock::DacClock, 0>;
+#ifdef DAC_CR_EN2
     using Dac1Channel2 = Private::DacBase<Private::Dac1Regs, Clock::DacClock, 1>;
+#endif
 #endif
 
 } // namespace Zhele

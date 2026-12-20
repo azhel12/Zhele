@@ -718,6 +718,75 @@ namespace Zhele
     #if defined (SPI3)
         IO_STRUCT_WRAPPER(SPI3, Spi3Regs, SPI_TypeDef);
     #endif
+#ifdef SPI4
+        IO_STRUCT_WRAPPER(SPI4, Spi4Regs, SPI_TypeDef);
+        struct Spi4MosiPins
+        {
+            using io_pins = IO::PinList<IO::Pe6>;
+            static constexpr std::array<uint8_t, 1> alt_functions{5};
+        };
+        struct Spi4MisoPins
+        {
+            using io_pins = IO::PinList<IO::Pe5>;
+            static constexpr std::array<uint8_t, 1> alt_functions{5};
+        };
+        struct Spi4ClockPins
+        {
+            using io_pins = IO::PinList<IO::Pe2>;
+            static constexpr std::array<uint8_t, 1> alt_functions{5};
+        };
+        struct Spi4SsPins
+        {
+            using io_pins = IO::PinList<IO::Pe4>;
+            static constexpr std::array<uint8_t, 1> alt_functions{5};
+        };
+#endif
+#ifdef SPI5
+        IO_STRUCT_WRAPPER(SPI5, Spi5Regs, SPI_TypeDef);
+        struct Spi5MosiPins
+        {
+            using io_pins = IO::PinList<IO::Pf9>;
+            static constexpr std::array<uint8_t, 1> alt_functions{5};
+        };
+        struct Spi5MisoPins
+        {
+            using io_pins = IO::PinList<IO::Pf8>;
+            static constexpr std::array<uint8_t, 1> alt_functions{5};
+        };
+        struct Spi5ClockPins
+        {
+            using io_pins = IO::PinList<IO::Pf7>;
+            static constexpr std::array<uint8_t, 1> alt_functions{5};
+        };
+        struct Spi5SsPins
+        {
+            using io_pins = IO::PinList<IO::Pf6>;
+            static constexpr std::array<uint8_t, 1> alt_functions{5};
+        };
+#endif
+#ifdef SPI6
+        IO_STRUCT_WRAPPER(SPI6, Spi6Regs, SPI_TypeDef);
+        struct Spi6MosiPins
+        {
+            using io_pins = IO::PinList<IO::Pg14>;
+            static constexpr std::array<uint8_t, 1> alt_functions{5};
+        };
+        struct Spi6MisoPins
+        {
+            using io_pins = IO::PinList<IO::Pg12>;
+            static constexpr std::array<uint8_t, 1> alt_functions{5};
+        };
+        struct Spi6ClockPins
+        {
+            using io_pins = IO::PinList<IO::Pg13>;
+            static constexpr std::array<uint8_t, 1> alt_functions{5};
+        };
+        struct Spi6SsPins
+        {
+            using io_pins = IO::PinList<IO::Pg8>;
+            static constexpr std::array<uint8_t, 1> alt_functions{5};
+        };
+#endif
     }
 
     template<typename _DmaTx = void, typename _DmaRx = void>
@@ -734,6 +803,27 @@ namespace Zhele
     template<typename _DmaTx = void, typename _DmaRx = void>
     using Spi3 = Private::Spi<Private::Spi3Regs, Clock::Spi3Clock, Private::Spi3MosiPins, Private::Spi3MisoPins, Private::Spi3ClockPins, Private::Spi3SsPins, _DmaTx, _DmaRx>;
     using Spi3NoDma = Spi3<>;
+#endif
+
+#ifdef SPI4
+    template<typename _DmaTx = void, typename _DmaRx = void>
+    using Spi4 = Private::Spi<Private::Spi4Regs, Clock::Spi4Clock,
+        Private::Spi4MosiPins, Private::Spi4MisoPins, Private::Spi4ClockPins, Private::Spi4SsPins, _DmaTx, _DmaRx>;
+    using Spi4NoDma = Spi4<>;
+#endif
+
+#ifdef SPI5
+    template<typename _DmaTx = void, typename _DmaRx = void>
+    using Spi5 = Private::Spi<Private::Spi5Regs, Clock::Spi5Clock,
+        Private::Spi5MosiPins, Private::Spi5MisoPins, Private::Spi5ClockPins, Private::Spi5SsPins, _DmaTx, _DmaRx>;
+    using Spi5NoDma = Spi5<>;
+#endif
+
+#ifdef SPI6
+    template<typename _DmaTx = void, typename _DmaRx = void>
+    using Spi6 = Private::Spi<Private::Spi6Regs, Clock::Spi6Clock,
+        Private::Spi6MosiPins, Private::Spi6MisoPins, Private::Spi6ClockPins, Private::Spi6SsPins, _DmaTx, _DmaRx>;
+    using Spi6NoDma = Spi6<>;
 #endif
 }
 

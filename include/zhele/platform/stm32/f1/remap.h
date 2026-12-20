@@ -57,6 +57,43 @@ namespace Zhele::IO
         DECLARE_PERIPH_REMAP(Zhele::Clock::Tim4Clock, Timer4RemapBitField)
     #endif
 
+    #if defined(TIM9) && defined(AFIO_MAPR2_TIM9_REMAP)
+        DECLARE_IO_BITFIELD_WRAPPER(AFIO->MAPR2, Timer9RemapBitField, AFIO_MAPR2_TIM9_REMAP)
+        DECLARE_PERIPH_REMAP(Zhele::Clock::Tim9Clock, Timer9RemapBitField)
+    #endif
+    #if defined(TIM10) && defined(AFIO_MAPR2_TIM10_REMAP)
+        DECLARE_IO_BITFIELD_WRAPPER(AFIO->MAPR2, Timer10RemapBitField, AFIO_MAPR2_TIM10_REMAP)
+        DECLARE_PERIPH_REMAP(Zhele::Clock::Tim10Clock, Timer10RemapBitField)
+    #endif
+    #if defined(TIM11) && defined(AFIO_MAPR2_TIM11_REMAP)
+        DECLARE_IO_BITFIELD_WRAPPER(AFIO->MAPR2, Timer11RemapBitField, AFIO_MAPR2_TIM11_REMAP)
+        DECLARE_PERIPH_REMAP(Zhele::Clock::Tim11Clock, Timer11RemapBitField)
+    #endif
+    #if defined(TIM12) && defined(AFIO_MAPR2_TIM12_REMAP)
+        DECLARE_IO_BITFIELD_WRAPPER(AFIO->MAPR2, Timer12RemapBitField, AFIO_MAPR2_TIM12_REMAP)
+        DECLARE_PERIPH_REMAP(Zhele::Clock::Tim12Clock, Timer12RemapBitField)
+    #endif
+    #if defined(TIM13) && defined(AFIO_MAPR2_TIM13_REMAP)
+        DECLARE_IO_BITFIELD_WRAPPER(AFIO->MAPR2, Timer13RemapBitField, AFIO_MAPR2_TIM13_REMAP)
+        DECLARE_PERIPH_REMAP(Zhele::Clock::Tim13Clock, Timer13RemapBitField)
+    #endif
+    #if defined(TIM14) && defined(AFIO_MAPR2_TIM14_REMAP)
+        DECLARE_IO_BITFIELD_WRAPPER(AFIO->MAPR2, Timer14RemapBitField, AFIO_MAPR2_TIM14_REMAP)
+        DECLARE_PERIPH_REMAP(Zhele::Clock::Tim14Clock, Timer14RemapBitField)
+    #endif
+    #if defined(TIM15) && defined(AFIO_MAPR2_TIM15_REMAP)
+        DECLARE_IO_BITFIELD_WRAPPER(AFIO->MAPR2, Timer15RemapBitField, AFIO_MAPR2_TIM15_REMAP)
+        DECLARE_PERIPH_REMAP(Zhele::Clock::Tim15Clock, Timer15RemapBitField)
+    #endif
+    #if defined(TIM16) && defined(AFIO_MAPR2_TIM16_REMAP)
+        DECLARE_IO_BITFIELD_WRAPPER(AFIO->MAPR2, Timer16RemapBitField, AFIO_MAPR2_TIM16_REMAP)
+        DECLARE_PERIPH_REMAP(Zhele::Clock::Tim16Clock, Timer16RemapBitField)
+    #endif
+    #if defined(TIM17) && defined(AFIO_MAPR2_TIM17_REMAP)
+        DECLARE_IO_BITFIELD_WRAPPER(AFIO->MAPR2, Timer17RemapBitField, AFIO_MAPR2_TIM17_REMAP)
+        DECLARE_PERIPH_REMAP(Zhele::Clock::Tim17Clock, Timer17RemapBitField)
+    #endif
+
         // Usarts remap
         DECLARE_IO_BITFIELD_WRAPPER(AFIO->MAPR, Usart1RemapBitField, AFIO_MAPR_USART1_REMAP)
         DECLARE_PERIPH_REMAP(Zhele::Clock::Usart1Clock, Usart1RemapBitField);
@@ -83,9 +120,6 @@ namespace Zhele::IO
         DECLARE_IO_BITFIELD_WRAPPER(AFIO->MAPR, I2c1RemapBitField, AFIO_MAPR_I2C1_REMAP)
         DECLARE_PERIPH_REMAP(Zhele::Clock::I2c1Clock, I2c1RemapBitField)
 
-        template<typename Clock>
-        using PeriphRemap = typename Private::PeriphRemapBitField<Clock>::BitField;
-
         // SWJ remap
         DECLARE_IO_BITFIELD_WRAPPER(AFIO->MAPR, SwjRemapBitField, AFIO_MAPR_SWJ_CFG)
 
@@ -98,6 +132,33 @@ namespace Zhele::IO
     using Timer3Remap = Private::PeriphRemap<Zhele::Clock::Tim3Clock>;
 #if defined (TIM4)
     using Timer4Remap = Private::PeriphRemap<Zhele::Clock::Tim4Clock>;
+#endif
+#if defined(TIM9) && defined(AFIO_MAPR2_TIM9_REMAP)
+    using Timer9Remap = Private::PeriphRemap<Zhele::Clock::Tim9Clock>;
+#endif
+#if defined(TIM10) && defined(AFIO_MAPR2_TIM10_REMAP)
+    using Timer10Remap = Private::PeriphRemap<Zhele::Clock::Tim10Clock>;
+#endif
+#if defined(TIM11) && defined(AFIO_MAPR2_TIM11_REMAP)
+    using Timer11Remap = Private::PeriphRemap<Zhele::Clock::Tim11Clock>;
+#endif
+#if defined(TIM12) && defined(AFIO_MAPR2_TIM12_REMAP)
+    using Timer12Remap = Private::PeriphRemap<Zhele::Clock::Tim12Clock>;
+#endif
+#if defined(TIM13) && defined(AFIO_MAPR2_TIM13_REMAP)
+    using Timer13Remap = Private::PeriphRemap<Zhele::Clock::Tim13Clock>;
+#endif
+#if defined(TIM14) && defined(AFIO_MAPR2_TIM14_REMAP)
+    using Timer14Remap = Private::PeriphRemap<Zhele::Clock::Tim14Clock>;
+#endif
+#if defined(TIM15) && defined(AFIO_MAPR2_TIM15_REMAP)
+    using Timer15Remap = Private::PeriphRemap<Zhele::Clock::Tim15Clock>;
+#endif
+#if defined(TIM16) && defined(AFIO_MAPR2_TIM16_REMAP)
+    using Timer16Remap = Private::PeriphRemap<Zhele::Clock::Tim16Clock>;
+#endif
+#if defined(TIM17) && defined(AFIO_MAPR2_TIM17_REMAP)
+    using Timer17Remap = Private::PeriphRemap<Zhele::Clock::Tim17Clock>;
 #endif
     using Usart1Remap = Private::PeriphRemap<Zhele::Clock::Usart1Clock>;
     using Usart2Remap = Private::PeriphRemap<Zhele::Clock::Usart2Clock>;

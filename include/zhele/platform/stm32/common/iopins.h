@@ -132,6 +132,24 @@ namespace Zhele::IO
     #else
         DECLARE_PORT_PINS(NullPort, Ph)
     #endif
+
+    #if defined (GPIOI)
+        DECLARE_PORT_PINS(Porti, Pi)
+    #else
+        DECLARE_PORT_PINS(NullPort, Pi)
+    #endif
+
+    #if defined (GPIOJ)
+        DECLARE_PORT_PINS(Portj, Pj)
+    #else
+        DECLARE_PORT_PINS(NullPort, Pj)
+    #endif
+
+    #if defined (GPIOK)
+        DECLARE_PORT_PINS(Portk, Pk)
+    #else
+        DECLARE_PORT_PINS(NullPort, Pk)
+    #endif
 }
 
 #endif // !ZHELE_PLATFORM_STM32_COMMON_IOPINS_H

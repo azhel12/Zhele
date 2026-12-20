@@ -118,6 +118,32 @@ namespace Zhele
     #if defined(USART2)
         IO_STRUCT_WRAPPER(USART2, Usart2Regs, USART_TypeDef);
     #endif
+#ifdef USART3
+        IO_STRUCT_WRAPPER(USART3, Usart3Regs, USART_TypeDef);
+        struct Usart3TxPins
+        {
+            using io_pins = IO::PinList<IO::Pb10>;
+            static constexpr std::array<uint8_t, 1> alt_functions{4};
+        };
+        struct Usart3RxPins
+        {
+            using io_pins = IO::PinList<IO::Pb11>;
+            static constexpr std::array<uint8_t, 1> alt_functions{4};
+        };
+#endif
+#ifdef USART4
+        IO_STRUCT_WRAPPER(USART4, Usart4Regs, USART_TypeDef);
+        struct Usart4TxPins
+        {
+            using io_pins = IO::PinList<IO::Pa0>;
+            static constexpr std::array<uint8_t, 1> alt_functions{9};
+        };
+        struct Usart4RxPins
+        {
+            using io_pins = IO::PinList<IO::Pa1>;
+            static constexpr std::array<uint8_t, 1> alt_functions{9};
+        };
+#endif
     }
 
     template<typename _DmaTx = void, typename _DmaRx = void>
@@ -126,6 +152,18 @@ namespace Zhele
 #if defined (USART2)
     template<typename _DmaTx = void, typename _DmaRx = void>
     using Usart2 = Private::Usart<Private::Usart2Regs, USART2_IRQn, Clock::Usart2Clock, Private::Usart2TxPins, Private::Usart2RxPins, _DmaTx, _DmaRx>;
+#endif
+
+#ifdef USART3
+    template<typename _DmaTx = void, typename _DmaRx = void>
+    using Usart3 = Private::Usart<Private::Usart3Regs, USART3_4_IRQn, Clock::Usart3Clock,
+        Private::Usart3TxPins, Private::Usart3RxPins, _DmaTx, _DmaRx>;
+#endif
+
+#ifdef USART4
+    template<typename _DmaTx = void, typename _DmaRx = void>
+    using Usart4 = Private::Usart<Private::Usart4Regs, USART3_4_IRQn, Clock::Usart4Clock,
+        Private::Usart4TxPins, Private::Usart4RxPins, _DmaTx, _DmaRx>;
 #endif
 }
 

@@ -559,6 +559,12 @@ namespace Zhele
         IO_STRUCT_WRAPPER(GPDMA1_Channel5, GpDma1Channel5Regs, DMA_Channel_TypeDef);
         IO_STRUCT_WRAPPER(GPDMA1_Channel6, GpDma1Channel6Regs, DMA_Channel_TypeDef);
         IO_STRUCT_WRAPPER(GPDMA1_Channel7, GpDma1Channel7Regs, DMA_Channel_TypeDef);
+#ifdef GPDMA1_Channel8
+        IO_STRUCT_WRAPPER(GPDMA1_Channel8, GpDma1Channel8Regs, DMA_Channel_TypeDef);
+        IO_STRUCT_WRAPPER(GPDMA1_Channel9, GpDma1Channel9Regs, DMA_Channel_TypeDef);
+        IO_STRUCT_WRAPPER(GPDMA1_Channel10, GpDma1Channel10Regs, DMA_Channel_TypeDef);
+        IO_STRUCT_WRAPPER(GPDMA1_Channel11, GpDma1Channel11Regs, DMA_Channel_TypeDef);
+#endif
 
         IO_STRUCT_WRAPPER(GPDMA2, GpDma2, DMA_TypeDef);
         IO_STRUCT_WRAPPER(GPDMA2_Channel0, GpDma2Channel0Regs, DMA_Channel_TypeDef);
@@ -569,9 +575,19 @@ namespace Zhele
         IO_STRUCT_WRAPPER(GPDMA2_Channel5, GpDma2Channel5Regs, DMA_Channel_TypeDef);
         IO_STRUCT_WRAPPER(GPDMA2_Channel6, GpDma2Channel6Regs, DMA_Channel_TypeDef);
         IO_STRUCT_WRAPPER(GPDMA2_Channel7, GpDma2Channel7Regs, DMA_Channel_TypeDef);
+#ifdef GPDMA2_Channel8
+        IO_STRUCT_WRAPPER(GPDMA2_Channel8, GpDma2Channel8Regs, DMA_Channel_TypeDef);
+        IO_STRUCT_WRAPPER(GPDMA2_Channel9, GpDma2Channel9Regs, DMA_Channel_TypeDef);
+        IO_STRUCT_WRAPPER(GPDMA2_Channel10, GpDma2Channel10Regs, DMA_Channel_TypeDef);
+        IO_STRUCT_WRAPPER(GPDMA2_Channel11, GpDma2Channel11Regs, DMA_Channel_TypeDef);
+#endif
     }
 
+#ifdef GPDMA1_Channel8
+    using Dma1 = DmaModule<Private::GpDma1, Clock::GpDma1Clock, 12>;
+#else
     using Dma1 = DmaModule<Private::GpDma1, Clock::GpDma1Clock, 8>;
+#endif
     using Dma1Channel0 = DmaChannel<Dma1, Private::GpDma1Channel0Regs, 0, GPDMA1_Channel0_IRQn>;
     using Dma1Channel1 = DmaChannel<Dma1, Private::GpDma1Channel1Regs, 1, GPDMA1_Channel1_IRQn>;
     using Dma1Channel2 = DmaChannel<Dma1, Private::GpDma1Channel2Regs, 2, GPDMA1_Channel2_IRQn>;
@@ -580,8 +596,18 @@ namespace Zhele
     using Dma1Channel5 = DmaChannel<Dma1, Private::GpDma1Channel5Regs, 5, GPDMA1_Channel5_IRQn>;
     using Dma1Channel6 = DmaChannel<Dma1, Private::GpDma1Channel6Regs, 6, GPDMA1_Channel6_IRQn>;
     using Dma1Channel7 = DmaChannel<Dma1, Private::GpDma1Channel7Regs, 7, GPDMA1_Channel7_IRQn>;
+#ifdef GPDMA1_Channel8
+    using Dma1Channel8 = DmaChannel<Dma1, Private::GpDma1Channel8Regs, 8, GPDMA1_Channel8_IRQn>;
+    using Dma1Channel9 = DmaChannel<Dma1, Private::GpDma1Channel9Regs, 9, GPDMA1_Channel9_IRQn>;
+    using Dma1Channel10 = DmaChannel<Dma1, Private::GpDma1Channel10Regs, 10, GPDMA1_Channel10_IRQn>;
+    using Dma1Channel11 = DmaChannel<Dma1, Private::GpDma1Channel11Regs, 11, GPDMA1_Channel11_IRQn>;
+#endif
 
+#ifdef GPDMA2_Channel8
+    using Dma2 = DmaModule<Private::GpDma2, Clock::GpDma2Clock, 12>;
+#else
     using Dma2 = DmaModule<Private::GpDma2, Clock::GpDma2Clock, 8>;
+#endif
     using Dma2Channel0 = DmaChannel<Dma2, Private::GpDma2Channel0Regs, 0, GPDMA2_Channel0_IRQn>;
     using Dma2Channel1 = DmaChannel<Dma2, Private::GpDma2Channel1Regs, 1, GPDMA2_Channel1_IRQn>;
     using Dma2Channel2 = DmaChannel<Dma2, Private::GpDma2Channel2Regs, 2, GPDMA2_Channel2_IRQn>;
@@ -590,6 +616,12 @@ namespace Zhele
     using Dma2Channel5 = DmaChannel<Dma2, Private::GpDma2Channel5Regs, 5, GPDMA2_Channel5_IRQn>;
     using Dma2Channel6 = DmaChannel<Dma2, Private::GpDma2Channel6Regs, 6, GPDMA2_Channel6_IRQn>;
     using Dma2Channel7 = DmaChannel<Dma2, Private::GpDma2Channel7Regs, 7, GPDMA2_Channel7_IRQn>;
+#ifdef GPDMA2_Channel8
+    using Dma2Channel8 = DmaChannel<Dma2, Private::GpDma2Channel8Regs, 8, GPDMA2_Channel8_IRQn>;
+    using Dma2Channel9 = DmaChannel<Dma2, Private::GpDma2Channel9Regs, 9, GPDMA2_Channel9_IRQn>;
+    using Dma2Channel10 = DmaChannel<Dma2, Private::GpDma2Channel10Regs, 10, GPDMA2_Channel10_IRQn>;
+    using Dma2Channel11 = DmaChannel<Dma2, Private::GpDma2Channel11Regs, 11, GPDMA2_Channel11_IRQn>;
+#endif
 
     // GPDMA1 and GPDMA2 are identical: expose the "Gp" spelling as well
     using GpDma1 = Dma1;

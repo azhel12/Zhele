@@ -54,7 +54,16 @@ namespace Zhele
         USART_TEMPLATE_ARGS
         void USART_TEMPLATE_QUALIFIER::SetBaud(unsigned baud)
         {
-            _Regs()->BRR = _ClockCtrl::ClockFreq() / baud;
+#ifdef LPUART1
+            if constexpr (std::is_same_v<_ClockCtrl, Clock::LpUart1Clock>
+#ifdef LPUART2
+                || std::is_same_v<_ClockCtrl, Clock::LpUart2Clock>
+#endif
+            )
+                _Regs()->BRR = (uint64_t{_ClockCtrl::ClockFreq()} * 256 + baud / 2) / baud;
+            else
+#endif
+                _Regs()->BRR = _ClockCtrl::ClockFreq() / baud;
         }
 
         USART_TEMPLATE_ARGS

@@ -135,6 +135,26 @@ namespace Zhele
     #if defined(USART6)
         IO_STRUCT_WRAPPER(USART6, Usart6Regs, USART_TypeDef);
     #endif
+#ifdef UART7
+        IO_STRUCT_WRAPPER(UART7, Uart7Regs, USART_TypeDef);
+        using Uart7TxPins = IO::PinList<IO::Pe8>;
+        using Uart7RxPins = IO::PinList<IO::Pe7>;
+#endif
+#ifdef UART8
+        IO_STRUCT_WRAPPER(UART8, Uart8Regs, USART_TypeDef);
+        using Uart8TxPins = IO::PinList<IO::Pe1>;
+        using Uart8RxPins = IO::PinList<IO::Pe0>;
+#endif
+#ifdef UART9
+        IO_STRUCT_WRAPPER(UART9, Uart9Regs, USART_TypeDef);
+        using Uart9TxPins = IO::PinList<IO::Pg1>;
+        using Uart9RxPins = IO::PinList<IO::Pg0>;
+#endif
+#ifdef UART10
+        IO_STRUCT_WRAPPER(UART10, Uart10Regs, USART_TypeDef);
+        using Uart10TxPins = IO::PinList<IO::Pe3>;
+        using Uart10RxPins = IO::PinList<IO::Pe2>;
+#endif
     }
     using Usart1 = Private::Usart<Private::Usart1Regs, USART1_IRQn, Clock::Usart1Clock, Private::Usart1TxPins, Private::Usart1RxPins, Dma2Stream7Channel4, Dma2Stream2Channel4>;
     using Usart2 = Private::Usart<Private::Usart2Regs, USART2_IRQn, Clock::Usart2Clock, Private::Usart2TxPins, Private::Usart2RxPins, Dma1Stream6Channel4, Dma1Stream5Channel4>;
@@ -149,6 +169,26 @@ namespace Zhele
 #endif
 #if defined(USART6)
     using Usart6 = Private::Usart<Private::Usart6Regs, USART6_IRQn, Clock::Usart6Clock, Private::Usart6TxPins, Private::Usart6RxPins, Dma2Stream7Channel5, Dma2Stream2Channel5>;
+#endif
+
+#ifdef UART7
+    using Uart7 = Private::Usart<Private::Uart7Regs, UART7_IRQn, Clock::Uart7Clock,
+        Private::Uart7TxPins, Private::Uart7RxPins, void, void>;
+#endif
+
+#ifdef UART8
+    using Uart8 = Private::Usart<Private::Uart8Regs, UART8_IRQn, Clock::Uart8Clock,
+        Private::Uart8TxPins, Private::Uart8RxPins, void, void>;
+#endif
+
+#ifdef UART9
+    using Uart9 = Private::Usart<Private::Uart9Regs, UART9_IRQn, Clock::Uart9Clock,
+        Private::Uart9TxPins, Private::Uart9RxPins, void, void>;
+#endif
+
+#ifdef UART10
+    using Uart10 = Private::Usart<Private::Uart10Regs, UART10_IRQn, Clock::Uart10Clock,
+        Private::Uart10TxPins, Private::Uart10RxPins, void, void>;
 #endif
 }
 

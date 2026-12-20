@@ -718,6 +718,18 @@ namespace Zhele
         #if defined(GPIOH)
             MAKE_PORT(GPIOH, Clock::PorthClock, Porth, 'H')
         #endif
+
+        #if defined(GPIOI)
+            MAKE_PORT(GPIOI, Clock::PortiClock, Porti, 'I')
+        #endif
+
+        #if defined(GPIOJ)
+            MAKE_PORT(GPIOJ, Clock::PortjClock, Portj, 'J')
+        #endif
+
+        #if defined(GPIOK)
+            MAKE_PORT(GPIOK, Clock::PortkClock, Portk, 'K')
+        #endif
     }
 }
 

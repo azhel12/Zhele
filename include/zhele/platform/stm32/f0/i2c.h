@@ -93,8 +93,26 @@ namespace Zhele
         };
 
         IO_STRUCT_WRAPPER(I2C1, I2C1Regs, I2C_TypeDef);
+#ifdef I2C2
+        IO_STRUCT_WRAPPER(I2C2, I2C2Regs, I2C_TypeDef);
+        struct I2C2SclPins
+        {
+            using io_pins = IO::PinList<IO::Pb10>;
+            static constexpr std::array<uint8_t, 1> alt_functions{1};
+        };
+        struct I2C2SdaPins
+        {
+            using io_pins = IO::PinList<IO::Pb11>;
+            static constexpr std::array<uint8_t, 1> alt_functions{1};
+        };
+#endif
     }
     using I2c1 = Private::I2cBase<Private::I2C1Regs, I2C1_IRQn, I2C1_IRQn, Clock::I2c1Clock, Private::I2C1SclPins, Private::I2C1SdaPins, Dma1Channel2, Dma1Channel3>;
+
+#ifdef I2C2
+    using I2c2 = Private::I2cBase<Private::I2C2Regs, I2C2_IRQn, I2C2_IRQn, Clock::I2c2Clock,
+        Private::I2C2SclPins, Private::I2C2SdaPins, void, void>;
+#endif
 }
 
 #endif //! ZHELE_PLATFORM_STM32_F0_I2C_H

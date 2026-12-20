@@ -85,16 +85,30 @@ namespace Zhele
         using I2C3SclPins = IO::PinList<IO::Pc1>;
 
         IO_STRUCT_WRAPPER(I2C1, I2C1Regs, I2C_TypeDef);
+#ifdef I2C2
         IO_STRUCT_WRAPPER(I2C2, I2C2Regs, I2C_TypeDef);
+#endif
     #if defined (I2C3)
         IO_STRUCT_WRAPPER(I2C3, I2C3Regs, I2C_TypeDef);
     #endif
+#ifdef I2C4
+        IO_STRUCT_WRAPPER(I2C4, I2C4Regs, I2C_TypeDef);
+        using I2C4SclPins = IO::PinList<IO::Pb6>;
+        using I2C4SdaPins = IO::PinList<IO::Pb7>;
+#endif
     }
         using I2c1 = Private::I2cBase<Private::I2C1Regs, I2C1_EV_IRQn, I2C1_ER_IRQn, Clock::I2c1Clock, Private::I2C1SclPins, Private::I2C1SdaPins, Dma1Stream6Channel3, Dma1Stream7Channel3>;
+#ifdef I2C2
         using I2c2 = Private::I2cBase<Private::I2C2Regs, I2C2_EV_IRQn, I2C2_ER_IRQn, Clock::I2c2Clock, Private::I2C2SclPins, Private::I2C2SdaPins, Dma1Stream4Channel3, Dma1Stream4Channel3>;
+#endif
     #if defined (I2C3)
         using I2c3 = Private::I2cBase<Private::I2C3Regs, I2C3_EV_IRQn, I2C3_ER_IRQn, Clock::I2c3Clock, Private::I2C3SclPins, Private::I2C3SdaPins, Dma1Stream2Channel3, Dma1Stream3Channel3>;
     #endif
+
+#ifdef I2C4
+    using I2c4 = Private::I2cBase<Private::I2C4Regs, I2C4_EV_IRQn, I2C4_ER_IRQn, Clock::I2c4Clock,
+        Private::I2C4SclPins, Private::I2C4SdaPins, void, void>;
+#endif
 }
 
 #endif //! ZHELE_PLATFORM_STM32_L4_I2C_H

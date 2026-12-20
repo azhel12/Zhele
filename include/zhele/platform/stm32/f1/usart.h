@@ -45,8 +45,11 @@ namespace Zhele
                 RxPins::SetConfiguration(RxPins::Configuration::In, maskRx);
             }
 
-            Clock::AfioClock::Enable();
-            Zhele::IO::Private::PeriphRemap<_ClockCtrl>::Set(_TxPins::alt_functions[static_cast<size_t>(txPinNumber)]);
+            if constexpr (requires { typename IO::Private::PeriphRemapBitField<_ClockCtrl>::BitField; })
+            {
+                Clock::AfioClock::Enable();
+                Zhele::IO::Private::PeriphRemap<_ClockCtrl>::Set(_TxPins::alt_functions[static_cast<size_t>(txPinNumber)]);
+            }
         }
 
         template<typename _Regs, IRQn_Type _IRQNumber, typename _ClockCtrl, typename _TxPins, typename _RxPins, typename _DmaTx, typename _DmaRx>
@@ -70,8 +73,11 @@ namespace Zhele
                 RxPin::SetConfiguration(RxPin::Port::Configuration::In);
             }
 
-            Clock::AfioClock::Enable();
-            Zhele::IO::Private::PeriphRemap<_ClockCtrl>::Set(_TxPins::alt_functions[TxPinNumber]);
+            if constexpr (requires { typename IO::Private::PeriphRemapBitField<_ClockCtrl>::BitField; })
+            {
+                Clock::AfioClock::Enable();
+                Zhele::IO::Private::PeriphRemap<_ClockCtrl>::Set(_TxPins::alt_functions[TxPinNumber]);
+            }
         }
 
         template<typename _Regs, IRQn_Type _IRQNumber, typename _ClockCtrl, typename _TxPins, typename _RxPins, typename _DmaTx, typename _DmaRx>
@@ -126,12 +132,48 @@ namespace Zhele
     #if defined(USART3)
         IO_STRUCT_WRAPPER(USART3, Usart3Regs, USART_TypeDef);
     #endif
+#ifdef UART4
+        IO_STRUCT_WRAPPER(UART4, Uart4Regs, USART_TypeDef);
+        struct Uart4TxPins
+        {
+            using io_pins = IO::PinList<IO::Pc10>;
+            static constexpr std::array<uint8_t, 1> alt_functions{0};
+        };
+        struct Uart4RxPins
+        {
+            using io_pins = IO::PinList<IO::Pc11>;
+            static constexpr std::array<uint8_t, 1> alt_functions{0};
+        };
+#endif
+#ifdef UART5
+        IO_STRUCT_WRAPPER(UART5, Uart5Regs, USART_TypeDef);
+        struct Uart5TxPins
+        {
+            using io_pins = IO::PinList<IO::Pc12>;
+            static constexpr std::array<uint8_t, 1> alt_functions{0};
+        };
+        struct Uart5RxPins
+        {
+            using io_pins = IO::PinList<IO::Pd2>;
+            static constexpr std::array<uint8_t, 1> alt_functions{0};
+        };
+#endif
     }
     using Usart1 = Private::Usart<Private::Usart1Regs, USART1_IRQn, Clock::Usart1Clock, Private::Usart1TxPins, Private::Usart1RxPins, Dma1Channel4, Dma1Channel5>;
     using Usart2 = Private::Usart<Private::Usart2Regs, USART2_IRQn, Clock::Usart2Clock, Private::Usart2TxPins, Private::Usart2RxPins, Dma1Channel7, Dma1Channel6>;
     #if defined(USART3)
         using Usart3 = Private::Usart<Private::Usart3Regs, USART3_IRQn, Clock::Usart3Clock, Private::Usart3TxPins, Private::Usart3RxPins, Dma1Channel2, Dma1Channel3>;
     #endif
+
+#ifdef UART4
+    using Uart4 = Private::Usart<Private::Uart4Regs, UART4_IRQn, Clock::Uart4Clock,
+        Private::Uart4TxPins, Private::Uart4RxPins, void, void>;
+#endif
+
+#ifdef UART5
+    using Uart5 = Private::Usart<Private::Uart5Regs, UART5_IRQn, Clock::Uart5Clock,
+        Private::Uart5TxPins, Private::Uart5RxPins, void, void>;
+#endif
 }
 
 #endif //! ZHELE_PLATFORM_STM32_F1_USART_H
