@@ -175,7 +175,11 @@ namespace Zhele::Clock
     using Apb1Clock = ApbClock;
     using Apb2Clock = ApbClock;
 
+#if defined(RCC_CFGR_ADCPRE)
     DECLARE_IO_BITFIELD_WRAPPER(RCC->CFGR, AdcPrescalerBitField, RCC_CFGR_ADCPRE);
+#else
+    DECLARE_IO_BITFIELD_WRAPPER(ADC1->CFGR2, AdcPrescalerBitField, ADC_CFGR2_CKMODE);
+#endif
 
     class AdcClockSource : _AdcClockSource
     {
@@ -193,8 +197,13 @@ namespace Zhele::Clock
          */
         enum Prescaler
         {
+#if defined(RCC_CFGR_ADCPRE)
             Div2 = RCC_CFGR_ADCPRE_DIV2 >> AdcPrescalerBitFieldOffset, ///< Prescaler = 2
             Div4 = RCC_CFGR_ADCPRE_DIV4 >> AdcPrescalerBitFieldOffset, ///< Prescaler = 4
+#else
+            Div2 = 1,
+            Div4 = 2,
+#endif
         };
         
         /**
@@ -237,7 +246,12 @@ namespace Zhele::Clock
          */
         static ClockFrequenceT ClockFreq()
         {
+#if defined(RCC_CFGR_ADCPRE)
             return SrcClockFreq() / ((AdcPrescalerBitField::Get() + 1) * 2);
+#else
+            const auto mode = AdcPrescalerBitField::Get();
+            return mode == 0 ? 14000000u : SrcClockFreq() >> mode;
+#endif
         }
     };
     

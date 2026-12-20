@@ -490,6 +490,9 @@ namespace Zhele::Clock
     using PortcClock = ClockControl<Ahb2ClockEnableReg, RCC_AHB2ENR_GPIOCEN, AhbClock>;
     using PortdClock = ClockControl<Ahb2ClockEnableReg, RCC_AHB2ENR_GPIODEN, AhbClock>;
     using PorthClock = ClockControl<Ahb2ClockEnableReg, RCC_AHB2ENR_GPIOHEN, AhbClock>;
+#ifdef RCC_AHB2ENR_GPIOIEN
+    using PortiClock = ClockControl<Ahb2ClockEnableReg, RCC_AHB2ENR_GPIOIEN, AhbClock>;
+#endif
 #if defined (RCC_AHB2ENR_GPIOEEN)
     using PorteClock = ClockControl<Ahb2ClockEnableReg, RCC_AHB2ENR_GPIOEEN, AhbClock>;
 #endif
@@ -514,6 +517,18 @@ namespace Zhele::Clock
     // AHB2
     using AdcClock = ClockControl<Ahb2ClockEnableReg, RCC_AHB2ENR_ADCEN, AhbClock>;
     using Adc1Clock = AdcClock;
+#ifdef ADC2
+    using Adc2Clock = AdcClock;
+#endif
+#ifdef RCC_AHB2ENR_ADC3EN
+    using Adc3Clock = ClockControl<Ahb2ClockEnableReg, RCC_AHB2ENR_ADC3EN, AhbClock>;
+#endif
+#ifdef RCC_AHB2ENR_GPIOJEN
+    using PortjClock = ClockControl<Ahb2ClockEnableReg, RCC_AHB2ENR_GPIOJEN, AhbClock>;
+#endif
+#ifdef RCC_AHB2ENR_GPIOKEN
+    using PortkClock = ClockControl<Ahb2ClockEnableReg, RCC_AHB2ENR_GPIOKEN, AhbClock>;
+#endif
     using Dac1Clock = ClockControl<Ahb2ClockEnableReg, RCC_AHB2ENR_DAC1EN, AhbClock>;
     using DacClock = Dac1Clock;
     using RngClock = ClockControl<Ahb2ClockEnableReg, RCC_AHB2ENR_RNGEN, AhbClock>;
@@ -529,6 +544,42 @@ namespace Zhele::Clock
     using Tim3Clock = ClockControl<PeriphClockEnable1L, RCC_APB1LENR_TIM3EN, Apb1Clock>;
     using Tim6Clock = ClockControl<PeriphClockEnable1L, RCC_APB1LENR_TIM6EN, Apb1Clock>;
     using Tim7Clock = ClockControl<PeriphClockEnable1L, RCC_APB1LENR_TIM7EN, Apb1Clock>;
+#if defined(RCC_APB1LENR_TIM4EN)
+    using Tim4Clock = ClockControl<PeriphClockEnable1L, RCC_APB1LENR_TIM4EN, Apb1Clock>;
+#endif
+#if defined(RCC_APB1LENR_TIM5EN)
+    using Tim5Clock = ClockControl<PeriphClockEnable1L, RCC_APB1LENR_TIM5EN, Apb1Clock>;
+#endif
+#if defined(RCC_APB1LENR_TIM12EN)
+    using Tim12Clock = ClockControl<PeriphClockEnable1L, RCC_APB1LENR_TIM12EN, Apb1Clock>;
+#endif
+#if defined(RCC_APB1LENR_TIM13EN)
+    using Tim13Clock = ClockControl<PeriphClockEnable1L, RCC_APB1LENR_TIM13EN, Apb1Clock>;
+#endif
+#if defined(RCC_APB1LENR_TIM14EN)
+    using Tim14Clock = ClockControl<PeriphClockEnable1L, RCC_APB1LENR_TIM14EN, Apb1Clock>;
+#endif
+#if defined(RCC_APB1LENR_UART4EN)
+    using Uart4Clock = ClockControl<PeriphClockEnable1L, RCC_APB1LENR_UART4EN, Apb1Clock>;
+#endif
+#if defined(RCC_APB1LENR_UART5EN)
+    using Uart5Clock = ClockControl<PeriphClockEnable1L, RCC_APB1LENR_UART5EN, Apb1Clock>;
+#endif
+#if defined(RCC_APB1LENR_USART6EN)
+    using Usart6Clock = ClockControl<PeriphClockEnable1L, RCC_APB1LENR_USART6EN, Apb1Clock>;
+#endif
+#if defined(RCC_APB1LENR_UART7EN)
+    using Uart7Clock = ClockControl<PeriphClockEnable1L, RCC_APB1LENR_UART7EN, Apb1Clock>;
+#endif
+#if defined(RCC_APB1LENR_UART8EN)
+    using Uart8Clock = ClockControl<PeriphClockEnable1L, RCC_APB1LENR_UART8EN, Apb1Clock>;
+#endif
+#if defined(RCC_APB1LENR_USART10EN)
+    using Usart10Clock = ClockControl<PeriphClockEnable1L, RCC_APB1LENR_USART10EN, Apb1Clock>;
+#endif
+#if defined(RCC_APB1LENR_USART11EN)
+    using Usart11Clock = ClockControl<PeriphClockEnable1L, RCC_APB1LENR_USART11EN, Apb1Clock>;
+#endif
     using WatchDogClock = ClockControl<PeriphClockEnable1L, RCC_APB1LENR_WWDGEN, Apb1Clock>;
     using Spi2Clock = ClockControl<PeriphClockEnable1L, RCC_APB1LENR_SPI2EN, Apb1Clock>;
     using Spi3Clock = ClockControl<PeriphClockEnable1L, RCC_APB1LENR_SPI3EN, Apb1Clock>;
@@ -552,12 +603,36 @@ namespace Zhele::Clock
 #if defined (RCC_APB1HENR_LPTIM2EN)
     using LpTim2Clock = ClockControl<PeriphClockEnable1H, RCC_APB1HENR_LPTIM2EN, Apb1Clock>;
 #endif
+#if defined(RCC_APB1HENR_UART9EN)
+    using Uart9Clock = ClockControl<PeriphClockEnable1H, RCC_APB1HENR_UART9EN, Apb1Clock>;
+#endif
+#if defined(RCC_APB1HENR_UART12EN)
+    using Uart12Clock = ClockControl<PeriphClockEnable1H, RCC_APB1HENR_UART12EN, Apb1Clock>;
+#endif
 #if defined (RCC_APB1HENR_DTSEN)
     using DtsClock = ClockControl<PeriphClockEnable1H, RCC_APB1HENR_DTSEN, Apb1Clock>;
 #endif
 
     // APB2
     using Tim1Clock = ClockControl<PeriphClockEnable2, RCC_APB2ENR_TIM1EN, Apb2Clock>;
+#if defined(RCC_APB2ENR_TIM8EN)
+    using Tim8Clock = ClockControl<PeriphClockEnable2, RCC_APB2ENR_TIM8EN, Apb2Clock>;
+#endif
+#if defined(RCC_APB2ENR_TIM15EN)
+    using Tim15Clock = ClockControl<PeriphClockEnable2, RCC_APB2ENR_TIM15EN, Apb2Clock>;
+#endif
+#if defined(RCC_APB2ENR_TIM16EN)
+    using Tim16Clock = ClockControl<PeriphClockEnable2, RCC_APB2ENR_TIM16EN, Apb2Clock>;
+#endif
+#if defined(RCC_APB2ENR_TIM17EN)
+    using Tim17Clock = ClockControl<PeriphClockEnable2, RCC_APB2ENR_TIM17EN, Apb2Clock>;
+#endif
+#if defined(RCC_APB2ENR_SPI4EN)
+    using Spi4Clock = ClockControl<PeriphClockEnable2, RCC_APB2ENR_SPI4EN, Apb2Clock>;
+#endif
+#if defined(RCC_APB2ENR_SPI6EN)
+    using Spi6Clock = ClockControl<PeriphClockEnable2, RCC_APB2ENR_SPI6EN, Apb2Clock>;
+#endif
     using Spi1Clock = ClockControl<PeriphClockEnable2, RCC_APB2ENR_SPI1EN, Apb2Clock>;
     using Usart1Clock = ClockControl<PeriphClockEnable2, RCC_APB2ENR_USART1EN, Apb2Clock>;
 #if defined (RCC_APB2ENR_USBEN)
@@ -570,6 +645,27 @@ namespace Zhele::Clock
     using RtcClock = ClockControl<PeriphClockEnable3, RCC_APB3ENR_RTCAPBEN, Apb3Clock>;
     using LpUart1Clock = ClockControl<PeriphClockEnable3, RCC_APB3ENR_LPUART1EN, Apb3Clock>;
     using LpTim1Clock = ClockControl<PeriphClockEnable3, RCC_APB3ENR_LPTIM1EN, Apb3Clock>;
+#if defined(RCC_APB3ENR_SPI5EN)
+    using Spi5Clock = ClockControl<PeriphClockEnable3, RCC_APB3ENR_SPI5EN, Apb3Clock>;
+#endif
+#if defined(RCC_APB3ENR_I2C3EN)
+    using I2c3Clock = ClockControl<PeriphClockEnable3, RCC_APB3ENR_I2C3EN, Apb3Clock>;
+#endif
+#if defined(RCC_APB3ENR_I2C4EN)
+    using I2c4Clock = ClockControl<PeriphClockEnable3, RCC_APB3ENR_I2C4EN, Apb3Clock>;
+#endif
+#if defined(RCC_APB3ENR_LPTIM3EN)
+    using LpTim3Clock = ClockControl<PeriphClockEnable3, RCC_APB3ENR_LPTIM3EN, Apb3Clock>;
+#endif
+#if defined(RCC_APB3ENR_LPTIM4EN)
+    using LpTim4Clock = ClockControl<PeriphClockEnable3, RCC_APB3ENR_LPTIM4EN, Apb3Clock>;
+#endif
+#if defined(RCC_APB3ENR_LPTIM5EN)
+    using LpTim5Clock = ClockControl<PeriphClockEnable3, RCC_APB3ENR_LPTIM5EN, Apb3Clock>;
+#endif
+#if defined(RCC_APB3ENR_LPTIM6EN)
+    using LpTim6Clock = ClockControl<PeriphClockEnable3, RCC_APB3ENR_LPTIM6EN, Apb3Clock>;
+#endif
 #if defined (RCC_APB3ENR_I3C2EN)
     using I3c2Clock = ClockControl<PeriphClockEnable3, RCC_APB3ENR_I3C2EN, Apb3Clock>;
 #endif
