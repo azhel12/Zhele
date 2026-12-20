@@ -137,7 +137,7 @@ namespace Zhele::Timers
             Type mask = 1 << pinNumber;
 
             Pins::Enable();
-            Pins::SetConfiguration(Pins::Configuration::AltFunc, mask);
+            Pins::SetConfiguration(Pins::Configuration::In, mask);
             SetTimerRemap<_ClockEnReg>(PinsConfig::alt_functions[static_cast<size_t>(pinNumber)]);
         }
 
@@ -151,7 +151,7 @@ namespace Zhele::Timers
             using Pin = typename Pins::template Pin<PinNumber>;
             
             Pin::Port::Enable();
-            Pin::template SetConfiguration<Pin::Configuration::AltFunc>();
+            Pin::template SetConfiguration<Pin::Configuration::In>();
             SetTimerRemap<_ClockEnReg>(PinsConfig::alt_functions[PinNumber]);
         }
 
