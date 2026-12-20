@@ -20,6 +20,13 @@
 
 namespace Zhele::Private
 {
+    template<typename Clock>
+    inline constexpr IRQn_Type AdcIrq = ADC1_IRQn;
+#ifdef ADC3
+    template<>
+    inline constexpr IRQn_Type AdcIrq<Clock::Adc3Clock> = ADC3_IRQn;
+#endif
+
     #define ADC_TEMPLATE_ARGS template <typename _Regs, typename _ClockCtrl, typename _InputPins, typename _DmaChannel>
     #define ADC_TEMPLATE_QUALIFIER AdcBase<_Regs, _ClockCtrl, _InputPins, _DmaChannel>
     
@@ -173,7 +180,7 @@ namespace Zhele::Private
         }
 
         _adcData.vRef = 0;
-        NVIC_EnableIRQ(ADC1_IRQn);
+        NVIC_EnableIRQ(AdcIrq<_ClockCtrl>);
     }
 
     ADC_TEMPLATE_ARGS
@@ -349,7 +356,7 @@ namespace Zhele::Private
         }
         // reset all flags
         _Regs()->SR &= ~(ADC_SR_JEOC | ADC_SR_JSTRT);
-        NVIC_ClearPendingIRQ(ADC1_IRQn);
+        NVIC_ClearPendingIRQ(AdcIrq<_ClockCtrl>);
     }
 
     ADC_TEMPLATE_ARGS

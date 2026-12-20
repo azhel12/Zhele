@@ -17,6 +17,11 @@ namespace Zhele
 {
     namespace Private
     {
+#ifdef DMA2
+        inline constexpr IRQn_Type DmaHighIrq = DMA1_Ch4_7_DMA2_Ch1_5_DMAMUX1_OVR_IRQn;
+#elif defined(DMA1_Channel7)
+        inline constexpr IRQn_Type DmaHighIrq = DMA1_Ch4_7_DMAMUX1_OVR_IRQn;
+#endif
         IO_STRUCT_WRAPPER(DMA1, Dma1, DMA_TypeDef);
         
         IO_STRUCT_WRAPPER(DMA1_Channel1, Dma1Channel1, DMA_Channel_TypeDef);
@@ -38,10 +43,10 @@ namespace Zhele
     using Dma1Channel2 = DmaChannel<Dma1, Private::Dma1Channel2, 2, DMA1_Channel2_3_IRQn>;
     using Dma1Channel3 = DmaChannel<Dma1, Private::Dma1Channel3, 3, DMA1_Channel2_3_IRQn>;
 #if defined (DMA1_Channel7)
-    using Dma1Channel4 = DmaChannel<Dma1, Private::Dma1Channel4, 4, DMA1_Ch4_7_DMAMUX1_OVR_IRQn>;
-    using Dma1Channel5 = DmaChannel<Dma1, Private::Dma1Channel5, 5, DMA1_Ch4_7_DMAMUX1_OVR_IRQn>;
-    using Dma1Channel6 = DmaChannel<Dma1, Private::Dma1Channel6, 6, DMA1_Ch4_7_DMAMUX1_OVR_IRQn>;
-    using Dma1Channel7 = DmaChannel<Dma1, Private::Dma1Channel7, 7, DMA1_Ch4_7_DMAMUX1_OVR_IRQn>;
+    using Dma1Channel4 = DmaChannel<Dma1, Private::Dma1Channel4, 4, Private::DmaHighIrq>;
+    using Dma1Channel5 = DmaChannel<Dma1, Private::Dma1Channel5, 5, Private::DmaHighIrq>;
+    using Dma1Channel6 = DmaChannel<Dma1, Private::Dma1Channel6, 6, Private::DmaHighIrq>;
+    using Dma1Channel7 = DmaChannel<Dma1, Private::Dma1Channel7, 7, Private::DmaHighIrq>;
 #else
     using Dma1Channel4 = DmaChannel<Dma1, Private::Dma1Channel4, 4, DMA1_Ch4_5_DMAMUX1_OVR_IRQn>;
     using Dma1Channel5 = DmaChannel<Dma1, Private::Dma1Channel5, 5, DMA1_Ch4_5_DMAMUX1_OVR_IRQn>;
@@ -58,11 +63,11 @@ namespace Zhele
         IO_STRUCT_WRAPPER(DMA2_Channel5, Dma2Channel5, DMA_Channel_TypeDef);	
     }
     using Dma2 = DmaModule<Private::Dma2, Clock::Dma2Clock, 5>;
-    using Dma2Channel1 = DmaChannel<Dma2, Private::Dma2Channel1, 1, DMA1_Ch2_3_DMA2_Ch1_2_IRQn>;
-    using Dma2Channel2 = DmaChannel<Dma2, Private::Dma2Channel2, 2, DMA1_Ch2_3_DMA2_Ch1_2_IRQn>;
-    using Dma2Channel3 = DmaChannel<Dma2, Private::Dma2Channel3, 3, DMA1_Ch4_7_DMA2_Ch3_5_IRQn>;
-    using Dma2Channel4 = DmaChannel<Dma2, Private::Dma2Channel4, 4, DMA1_Ch4_7_DMA2_Ch3_5_IRQn>;
-    using Dma2Channel5 = DmaChannel<Dma2, Private::Dma2Channel5, 5, DMA1_Ch4_7_DMA2_Ch3_5_IRQn>;
+    using Dma2Channel1 = DmaChannel<Dma2, Private::Dma2Channel1, 1, Private::DmaHighIrq>;
+    using Dma2Channel2 = DmaChannel<Dma2, Private::Dma2Channel2, 2, Private::DmaHighIrq>;
+    using Dma2Channel3 = DmaChannel<Dma2, Private::Dma2Channel3, 3, Private::DmaHighIrq>;
+    using Dma2Channel4 = DmaChannel<Dma2, Private::Dma2Channel4, 4, Private::DmaHighIrq>;
+    using Dma2Channel5 = DmaChannel<Dma2, Private::Dma2Channel5, 5, Private::DmaHighIrq>;
 #endif
 } // namespace Zhele
 

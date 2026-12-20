@@ -120,8 +120,12 @@ namespace Zhele
         }
 
         IO_STRUCT_WRAPPER(SPI1, Spi1Regs, SPI_TypeDef);
+#ifdef SPI2
         IO_STRUCT_WRAPPER(SPI2, Spi2Regs, SPI_TypeDef);
+#endif
+#ifdef SPI3
         IO_STRUCT_WRAPPER(SPI3, Spi3Regs, SPI_TypeDef);
+#endif
 
         using Spi1SsPins = IO::PinList<IO::Pa4, IO::Pa15>;
         using Spi1ClockPins = IO::PinList<IO::Pa5, IO::Pb3>;
@@ -148,6 +152,7 @@ namespace Zhele
         Dma1Stream3Channel1,
         Dma1Stream2Channel1>;
 
+#ifdef SPI2
     using Spi2 = Private::Spi<
         Private::Spi2Regs, 
         Clock::Spi2Clock, 
@@ -157,6 +162,7 @@ namespace Zhele
         Private::Spi2SsPins,
         Dma1Stream5Channel1,
         Dma1Stream4Channel1>;
+#endif
 
 #if defined (SPI3)
     using Spi3 = Private::Spi<

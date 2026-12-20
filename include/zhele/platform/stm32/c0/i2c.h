@@ -85,8 +85,6 @@ namespace Zhele
         }
 
         // Pin/alt-function tables per STM32C011 datasheet (DS13866), I2C1 on AF6.
-        // C011/C031 expose only I2C1; the larger C0 parts (C051/C071/C091) also
-        // have I2C2 — add its tables here once their datasheet AF mapping is on hand.
         struct I2c1SclPins
         {
             using io_pins = IO::PinList<IO::Pa9, IO::Pb6>;
@@ -99,6 +97,19 @@ namespace Zhele
         };
 
         IO_STRUCT_WRAPPER(I2C1, I2c1Regs, I2C_TypeDef);
+#ifdef I2C2
+        IO_STRUCT_WRAPPER(I2C2, I2c2Regs, I2C_TypeDef);
+        struct I2c2SclPins
+        {
+            using io_pins = IO::PinList<IO::Pa7>;
+            static constexpr std::array<uint8_t, 1> alt_functions{6};
+        };
+        struct I2c2SdaPins
+        {
+            using io_pins = IO::PinList<IO::Pa6>;
+            static constexpr std::array<uint8_t, 1> alt_functions{6};
+        };
+#endif
     }
 
 // TODO:: Implement DMAMUX for use DMA
@@ -106,6 +117,13 @@ namespace Zhele
     template<typename _DmaTx = void, typename _DmaRx = void>
     using I2c1 = Private::I2cBase<Private::I2c1Regs, I2C1_IRQn, I2C1_IRQn, Clock::I2c1Clock, Private::I2c1SclPins, Private::I2c1SdaPins, _DmaTx, _DmaRx>;
     using I2c1NoDma = I2c1<>;
+
+#ifdef I2C2
+    template<typename _DmaTx = void, typename _DmaRx = void>
+    using I2c2 = Private::I2cBase<Private::I2c2Regs, I2C2_IRQn, I2C2_IRQn, Clock::I2c2Clock,
+        Private::I2c2SclPins, Private::I2c2SdaPins, _DmaTx, _DmaRx>;
+    using I2c2NoDma = I2c2<>;
+#endif
 }
 
 #endif //! ZHELE_PLATFORM_STM32_C0_I2C_H

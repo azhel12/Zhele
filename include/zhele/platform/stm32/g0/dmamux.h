@@ -51,6 +51,10 @@ namespace Zhele
         I2c1Tx = 11,
         I2c2Rx = 12,
         I2c2Tx = 13,
+#ifdef LPUART1
+        LpUart1Rx = 14,
+        LpUart1Tx = 15,
+#endif
         Spi1Rx = 16,
         Spi1Tx = 17,
         Spi2Rx = 18,
@@ -61,6 +65,14 @@ namespace Zhele
         Tim1Ch4 = 23,
         Tim1TrigCom = 24,
         Tim1Up = 25,
+#ifdef TIM2
+        Tim2Ch1 = 26,
+        Tim2Ch2 = 27,
+        Tim2Ch3 = 28,
+        Tim2Ch4 = 29,
+        Tim2Trig = 30,
+        Tim2Up = 31,
+#endif
         Tim3Ch1 = 32,
         Tim3Ch2 = 33,
         Tim3Ch3 = 34,
@@ -89,6 +101,10 @@ namespace Zhele
         Usart4Tx = 57,
         I2c3Rx = 62,
         I2c3Tx = 63,
+#ifdef LPUART2
+        LpUart2Rx = 64,
+        LpUart2Tx = 65,
+#endif
         Spi3Rx = 66,
         Spi3Tx = 67,
         Tim4Ch1 = 68,
@@ -114,6 +130,17 @@ namespace Zhele
     using DmaMux1Channel3 = DmaMux1::Channel<2>;
     using DmaMux1Channel4 = DmaMux1::Channel<3>;
     using DmaMux1Channel5 = DmaMux1::Channel<4>;
+#ifdef DMA1_Channel7
+    using DmaMux1Channel6 = DmaMux1::Channel<5>;
+    using DmaMux1Channel7 = DmaMux1::Channel<6>;
+#endif
+#ifdef DMA2
+    using DmaMux2Channel1 = DmaMux1::Channel<7>;
+    using DmaMux2Channel2 = DmaMux1::Channel<8>;
+    using DmaMux2Channel3 = DmaMux1::Channel<9>;
+    using DmaMux2Channel4 = DmaMux1::Channel<10>;
+    using DmaMux2Channel5 = DmaMux1::Channel<11>;
+#endif
 
 } // namespace Zhele
 

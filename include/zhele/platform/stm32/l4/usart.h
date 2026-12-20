@@ -9,6 +9,14 @@
 #ifndef ZHELE_PLATFORM_STM32_L4_USART_H
 #define ZHELE_PLATFORM_STM32_L4_USART_H
 
+#include <stm32l4xx.h>
+#if !defined(USART_ISR_TXE) && defined(USART_ISR_TXE_TXFNF)
+#define USART_ISR_TXE USART_ISR_TXE_TXFNF
+#define USART_ISR_RXNE USART_ISR_RXNE_RXFNE
+#define USART_CR1_RXNEIE USART_CR1_RXNEIE_RXFNEIE
+#define USART_CR1_TXEIE USART_CR1_TXEIE_TXFNFIE
+#endif
+
 #include "../common/usart.h"
 
 #include "afio_bind.h"
@@ -133,6 +141,11 @@ namespace Zhele
     #if defined(USART6)
         IO_STRUCT_WRAPPER(USART6, Usart6Regs, USART_TypeDef);
     #endif
+#ifdef LPUART1
+        IO_STRUCT_WRAPPER(LPUART1, LpUart1Regs, USART_TypeDef);
+        using LpUart1TxPins = IO::PinList<IO::Pa2>;
+        using LpUart1RxPins = IO::PinList<IO::Pa3>;
+#endif
     }
     using Usart1 = Private::Usart<Private::Usart1Regs, USART1_IRQn, Clock::Usart1Clock, Private::Usart1TxPins, Private::Usart1RxPins, Dma1Stream4Channel2, Dma1Stream5Channel2>;
     using Usart2 = Private::Usart<Private::Usart2Regs, USART2_IRQn, Clock::Usart2Clock, Private::Usart2TxPins, Private::Usart2RxPins, Dma1Stream7Channel2, Dma1Stream6Channel2>;
@@ -144,6 +157,11 @@ namespace Zhele
 #endif
 #if defined(UART5)
     using Uart5 = Private::Usart<Private::Uart5Regs, UART5_IRQn, Clock::Uart5Clock, Private::Uart5TxPins, Private::Uart5RxPins, Dma2Stream1Channel2, Dma2Stream1Channel2>;
+#endif
+
+#ifdef LPUART1
+    using LpUart1 = Private::Usart<Private::LpUart1Regs, LPUART1_IRQn, Clock::LpUart1Clock,
+        Private::LpUart1TxPins, Private::LpUart1RxPins, void, void>;
 #endif
 }
 

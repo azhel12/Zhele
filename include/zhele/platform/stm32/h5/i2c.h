@@ -110,6 +110,32 @@ namespace Zhele
     #if defined (I2C2)
         IO_STRUCT_WRAPPER(I2C2, I2c2Regs, I2C_TypeDef);
     #endif
+#ifdef I2C3
+        IO_STRUCT_WRAPPER(I2C3, I2c3Regs, I2C_TypeDef);
+        struct I2c3SclPins
+        {
+            using io_pins = IO::PinList<IO::Pa8>;
+            static constexpr std::array<uint8_t, 1> alt_functions{4};
+        };
+        struct I2c3SdaPins
+        {
+            using io_pins = IO::PinList<IO::Pc9>;
+            static constexpr std::array<uint8_t, 1> alt_functions{4};
+        };
+#endif
+#ifdef I2C4
+        IO_STRUCT_WRAPPER(I2C4, I2c4Regs, I2C_TypeDef);
+        struct I2c4SclPins
+        {
+            using io_pins = IO::PinList<IO::Pd12>;
+            static constexpr std::array<uint8_t, 1> alt_functions{4};
+        };
+        struct I2c4SdaPins
+        {
+            using io_pins = IO::PinList<IO::Pd13>;
+            static constexpr std::array<uint8_t, 1> alt_functions{4};
+        };
+#endif
     }
 
     template<typename _DmaTx = void, typename _DmaRx = void>
@@ -120,6 +146,20 @@ namespace Zhele
     template<typename _DmaTx = void, typename _DmaRx = void>
     using I2c2 = Private::I2cBase<Private::I2c2Regs, I2C2_EV_IRQn, I2C2_ER_IRQn, Clock::I2c2Clock, Private::I2c2SclPins, Private::I2c2SdaPins, _DmaTx, _DmaRx>;
     using I2c2NoDma = I2c2<>;
+#endif
+
+#ifdef I2C3
+    template<typename _DmaTx = void, typename _DmaRx = void>
+    using I2c3 = Private::I2cBase<Private::I2c3Regs, I2C3_EV_IRQn, I2C3_ER_IRQn, Clock::I2c3Clock,
+        Private::I2c3SclPins, Private::I2c3SdaPins, _DmaTx, _DmaRx>;
+    using I2c3NoDma = I2c3<>;
+#endif
+
+#ifdef I2C4
+    template<typename _DmaTx = void, typename _DmaRx = void>
+    using I2c4 = Private::I2cBase<Private::I2c4Regs, I2C4_EV_IRQn, I2C4_ER_IRQn, Clock::I2c4Clock,
+        Private::I2c4SclPins, Private::I2c4SdaPins, _DmaTx, _DmaRx>;
+    using I2c4NoDma = I2c4<>;
 #endif
 }
 

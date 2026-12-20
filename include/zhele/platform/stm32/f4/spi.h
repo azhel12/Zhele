@@ -120,8 +120,12 @@ namespace Zhele
         }
 
         IO_STRUCT_WRAPPER(SPI1, Spi1Regs, SPI_TypeDef);
+#ifdef SPI2
         IO_STRUCT_WRAPPER(SPI2, Spi2Regs, SPI_TypeDef);
+#endif
+#ifdef SPI3
         IO_STRUCT_WRAPPER(SPI3, Spi3Regs, SPI_TypeDef);
+#endif
 
         using Spi1SsPins = IO::PinList<IO::Pa4, IO::Pa15>;
         using Spi1ClockPins = IO::PinList<IO::Pa5, IO::Pb3>;
@@ -137,6 +141,46 @@ namespace Zhele
         using Spi3ClockPins = IO::PinList<IO::Pb3, IO::Pc10>;
         using Spi3MisoPins = IO::PinList<IO::Pb4, IO::Pc11>;
         using Spi3MosiPins = IO::PinList<IO::Pb5, IO::Pc12>;
+#ifdef SPI4
+        IO_STRUCT_WRAPPER(SPI4, Spi4Regs, SPI_TypeDef);
+#ifdef GPIOE
+        using Spi4MosiPins = IO::PinList<IO::Pe6>;
+        using Spi4MisoPins = IO::PinList<IO::Pe5>;
+        using Spi4ClockPins = IO::PinList<IO::Pe2>;
+        using Spi4SsPins = IO::PinList<IO::Pe4>;
+#else
+        using Spi4MosiPins = IO::PinList<IO::Pa1>;
+        using Spi4MisoPins = IO::PinList<IO::Pa11>;
+        using Spi4ClockPins = IO::PinList<IO::Pb13>;
+        using Spi4SsPins = IO::PinList<IO::Pb12>;
+#endif
+#endif
+#ifdef SPI5
+        IO_STRUCT_WRAPPER(SPI5, Spi5Regs, SPI_TypeDef);
+#if !defined(GPIOE)
+        using Spi5MosiPins = IO::PinList<IO::Pa10>;
+        using Spi5MisoPins = IO::PinList<IO::Pa12>;
+        using Spi5ClockPins = IO::PinList<IO::Pb0>;
+        using Spi5SsPins = IO::PinList<IO::Pb1>;
+#elif !defined(GPIOF) || defined(STM32F413xx) || defined(STM32F423xx)
+        using Spi5MosiPins = IO::PinList<IO::Pe14>;
+        using Spi5MisoPins = IO::PinList<IO::Pe13>;
+        using Spi5ClockPins = IO::PinList<IO::Pe12>;
+        using Spi5SsPins = IO::PinList<IO::Pe11>;
+#else
+        using Spi5MosiPins = IO::PinList<IO::Pf9>;
+        using Spi5MisoPins = IO::PinList<IO::Pf8>;
+        using Spi5ClockPins = IO::PinList<IO::Pf7>;
+        using Spi5SsPins = IO::PinList<IO::Pf6>;
+#endif
+#endif
+#ifdef SPI6
+        IO_STRUCT_WRAPPER(SPI6, Spi6Regs, SPI_TypeDef);
+        using Spi6MosiPins = IO::PinList<IO::Pg14>;
+        using Spi6MisoPins = IO::PinList<IO::Pg12>;
+        using Spi6ClockPins = IO::PinList<IO::Pg13>;
+        using Spi6SsPins = IO::PinList<IO::Pg8>;
+#endif
     }
     using Spi1 = Private::Spi<
         Private::Spi1Regs, 
@@ -148,6 +192,7 @@ namespace Zhele
         Dma2Stream3Channel3,
         Dma2Stream0Channel3>;
 
+#ifdef SPI2
     using Spi2 = Private::Spi<
         Private::Spi2Regs, 
         Clock::Spi2Clock, 
@@ -157,7 +202,9 @@ namespace Zhele
         Private::Spi2SsPins,
         Dma1Stream4Channel0,
         Dma1Stream3Channel0>;
+#endif
 
+#ifdef SPI3
     using Spi3 = Private::Spi<
         Private::Spi3Regs, 
         Clock::Spi3Clock, 
@@ -167,6 +214,22 @@ namespace Zhele
         Private::Spi3SsPins,
         Dma1Stream5Channel0,
         Dma1Stream0Channel0>;
+#endif
+
+#ifdef SPI4
+    using Spi4 = Private::Spi<Private::Spi4Regs, Clock::Spi4Clock,
+        Private::Spi4MosiPins, Private::Spi4MisoPins, Private::Spi4ClockPins, Private::Spi4SsPins, void, void>;
+#endif
+
+#ifdef SPI5
+    using Spi5 = Private::Spi<Private::Spi5Regs, Clock::Spi5Clock,
+        Private::Spi5MosiPins, Private::Spi5MisoPins, Private::Spi5ClockPins, Private::Spi5SsPins, void, void>;
+#endif
+
+#ifdef SPI6
+    using Spi6 = Private::Spi<Private::Spi6Regs, Clock::Spi6Clock,
+        Private::Spi6MosiPins, Private::Spi6MisoPins, Private::Spi6ClockPins, Private::Spi6SsPins, void, void>;
+#endif
 }
 
 #endif //! ZHELE_PLATFORM_STM32_F4_SPI_H

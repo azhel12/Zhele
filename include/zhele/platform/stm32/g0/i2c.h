@@ -104,7 +104,25 @@ namespace Zhele
         };
 
         IO_STRUCT_WRAPPER(I2C1, I2c1Regs, I2C_TypeDef);
+#ifdef I2C3
+        inline constexpr IRQn_Type I2c2Irq = I2C2_3_IRQn;
+#else
+        inline constexpr IRQn_Type I2c2Irq = I2C2_IRQn;
+#endif
         IO_STRUCT_WRAPPER(I2C2, I2c2Regs, I2C_TypeDef);
+#ifdef I2C3
+        IO_STRUCT_WRAPPER(I2C3, I2c3Regs, I2C_TypeDef);
+        struct I2c3SclPins
+        {
+            using io_pins = IO::PinList<IO::Pb3>;
+            static constexpr std::array<uint8_t, 1> alt_functions{6};
+        };
+        struct I2c3SdaPins
+        {
+            using io_pins = IO::PinList<IO::Pb4>;
+            static constexpr std::array<uint8_t, 1> alt_functions{6};
+        };
+#endif
     }
 
 // TODO:: Implement DMAMUX for use DMA
@@ -113,8 +131,15 @@ namespace Zhele
     using I2c1NoDma = I2c1<>;
 
     template<typename _DmaTx = void, typename _DmaRx = void>
-    using I2c2 = Private::I2cBase<Private::I2c2Regs, I2C2_IRQn, I2C2_IRQn, Clock::I2c2Clock, Private::I2c2SclPins, Private::I2c2SdaPins, _DmaTx, _DmaRx>;
+    using I2c2 = Private::I2cBase<Private::I2c2Regs, Private::I2c2Irq, Private::I2c2Irq, Clock::I2c2Clock, Private::I2c2SclPins, Private::I2c2SdaPins, _DmaTx, _DmaRx>;
     using I2c2NoDma = I2c2<>;
+
+#ifdef I2C3
+    template<typename _DmaTx = void, typename _DmaRx = void>
+    using I2c3 = Private::I2cBase<Private::I2c3Regs, I2C2_3_IRQn, I2C2_3_IRQn, Clock::I2c3Clock,
+        Private::I2c3SclPins, Private::I2c3SdaPins, _DmaTx, _DmaRx>;
+    using I2c3NoDma = I2c3<>;
+#endif
 }
 
 #endif //! ZHELE_PLATFORM_STM32_G0_I2C_H

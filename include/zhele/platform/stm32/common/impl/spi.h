@@ -9,6 +9,9 @@
 #ifndef ZHELE_PLATFORM_STM32_COMMON_IMPL_SPI_H
 #define ZHELE_PLATFORM_STM32_COMMON_IMPL_SPI_H
 
+#include <cstddef>
+#include <type_traits>
+
 namespace Zhele::Private
 {
     #define SPI_TEMPLATE_ARGS template< \
@@ -232,5 +235,111 @@ namespace Zhele::Private
         uint16_t dummy = 0xffff;
         _DmaTx::Transfer(_DmaTx::Mem2Periph | dataSize, &dummy, &_Regs()->DR, bufferSize);
     }
+
+#if defined(STM32C0) || defined(STM32G0)
+    SPI_TEMPLATE_ARGS
+    void SPI_TEMPLATE_QUALIFIER::SelectPins(int8_t mosiPinNumber, int8_t misoPinNumber, int8_t clockPinNumber, int8_t ssPinNumber)
+    {
+        using MosiPins = typename _MosiPins::io_pins;
+        using MisoPins = typename _MisoPins::io_pins;
+        using ClockPins = typename _ClockPins::io_pins;
+        using SsPins = typename _SsPins::io_pins;
+
+        using Type = typename MosiPins::DataType;
+
+        if(mosiPinNumber != -1)
+        {
+            MosiPins::Enable();
+            Type maskMosi(1 << mosiPinNumber);
+            MosiPins::SetConfiguration(MosiPins::Configuration::AltFunc, maskMosi);
+            MosiPins::SetDriverType(MosiPins::DriverType::PushPull, maskMosi);
+            MosiPins::AltFuncNumber(_MosiPins::alt_functions[static_cast<size_t>(mosiPinNumber)], maskMosi);
+        }
+
+        if(misoPinNumber != -1)
+        {
+            MisoPins::Enable();
+            Type maskMiso(1 << misoPinNumber);
+            MisoPins::SetConfiguration(MisoPins::Configuration::AltFunc, maskMiso);
+            MisoPins::AltFuncNumber(_MisoPins::alt_functions[static_cast<size_t>(misoPinNumber)], maskMiso);
+        }
+
+        ClockPins::Enable();
+        Type maskClock(1 << clockPinNumber);
+        ClockPins::SetConfiguration(ClockPins::Configuration::AltFunc, maskClock);
+        ClockPins::SetDriverType(ClockPins::DriverType::PushPull, maskClock);
+        ClockPins::AltFuncNumber(_ClockPins::alt_functions[static_cast<size_t>(clockPinNumber)], maskClock);
+
+        if(ssPinNumber != -1)
+        {
+            SsPins::Enable();
+            Type maskSs(1 << ssPinNumber);
+            SsPins::SetConfiguration(SsPins::Configuration::AltFunc, maskSs);
+            SsPins::SetDriverType(SsPins::DriverType::PushPull, maskSs);
+            SsPins::AltFuncNumber(_SsPins::alt_functions[static_cast<size_t>(ssPinNumber)], maskSs);
+        }
+    }
+
+    SPI_TEMPLATE_ARGS
+    template<int8_t mosiPinNumber, int8_t misoPinNumber, int8_t clockPinNumber, int8_t ssPinNumber>
+    void SPI_TEMPLATE_QUALIFIER::SelectPins()
+    {
+        using MosiPin = std::conditional_t<mosiPinNumber != -1, typename _MosiPins::io_pins::template Pin<mosiPinNumber>, typename IO::NullPin>;
+        using MisoPin = std::conditional_t<misoPinNumber != -1, typename _MisoPins::io_pins::template Pin<misoPinNumber>, typename IO::NullPin>;
+        using ClockPin = typename _ClockPins::io_pins::template Pin<clockPinNumber>;
+        using SsPin = std::conditional_t<ssPinNumber != -1, typename _SsPins::io_pins::template Pin<ssPinNumber>, typename IO::NullPin>;
+
+        constexpr auto usedPorts = template_utils::type_list<typename MosiPin::Port, typename MisoPin::Port, typename ClockPin::Port, typename SsPin::Port>::remove_duplicates();
+        usedPorts.foreach([](auto port) { port.Enable(); });
+
+        if constexpr(mosiPinNumber != -1)
+        {
+            MosiPin::template SetConfiguration<MosiPin::Port::Configuration::AltFunc>();
+            MosiPin::template SetDriverType<MosiPin::DriverType::PushPull>();
+            MosiPin::template AltFuncNumber<_MosiPins::alt_functions[mosiPinNumber]>();
+        }
+
+        if constexpr(misoPinNumber != -1)
+        {
+            MisoPin::template SetConfiguration<MisoPin::Port::Configuration::AltFunc>();
+            MisoPin::template AltFuncNumber<_MisoPins::alt_functions[misoPinNumber]>();
+        }
+
+        ClockPin::template SetConfiguration<ClockPin::Port::Configuration::AltFunc>();
+        ClockPin::template SetDriverType<ClockPin::DriverType::PushPull>();
+        ClockPin::template AltFuncNumber<_ClockPins::alt_functions[clockPinNumber]>();
+
+        if constexpr(ssPinNumber != -1)
+        {
+            SsPin::template SetConfiguration<SsPin::Port::Configuration::AltFunc>();
+            SsPin::template SetDriverType<SsPin::DriverType::PushPull>();
+            SsPin::template AltFuncNumber<_SsPins::alt_functions[ssPinNumber]>();
+        }
+    }
+
+    SPI_TEMPLATE_ARGS
+    template<typename MosiPin, typename MisoPin, typename ClockPin, typename SsPin>
+    void SPI_TEMPLATE_QUALIFIER::SelectPins()
+    {
+        constexpr auto mosiPinIndex = !std::is_same_v<MosiPin, IO::NullPin>
+                            ? _MosiPins::io_pins::template IndexOf<MosiPin>
+                            : -1;
+        constexpr auto misoPinIndex = !std::is_same_v<MisoPin, IO::NullPin>
+                            ? _MisoPins::io_pins:: template IndexOf<MisoPin>
+                            : -1;
+        constexpr auto clockPinIndex = _ClockPins::io_pins:: template IndexOf<ClockPin>;
+
+        constexpr auto ssPinIndex = !std::is_same_v<SsPin, IO::NullPin>
+                            ? _SsPins::io_pins:: template IndexOf<SsPin>
+                            : -1;
+
+        static_assert(mosiPinIndex >= -1);
+        static_assert(misoPinIndex >= -1);
+        static_assert(clockPinIndex >= 0);
+        static_assert(ssPinIndex >= -1);
+
+        SelectPins<mosiPinIndex, misoPinIndex, clockPinIndex, ssPinIndex>();
+    }
+#endif
 }
 #endif //! ZHELE_PLATFORM_STM32_COMMON_IMPL_SPI_H

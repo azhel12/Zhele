@@ -76,6 +76,7 @@ namespace Zhele::Private
     #endif
     }
 
+#if defined(DAC_CR_WAVE1) && defined(DAC_CR_MAMP1)
     DAC_TEMPLATE_ARGS
     void DAC_TEMPLATE_QUALIFIER::EnableNoiseWaveGeneration(WaveAmplitude amplitude)
     {
@@ -99,6 +100,7 @@ namespace Zhele::Private
     {
         _Regs()->CR &= ~(DAC_CR_WAVE1_Msk << (_Channel * ChannelOffset));
     }
+#endif
 
     DAC_TEMPLATE_ARGS
     void DAC_TEMPLATE_QUALIFIER::WriteU8(uint8_t data)

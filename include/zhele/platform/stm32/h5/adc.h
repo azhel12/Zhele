@@ -542,6 +542,13 @@ namespace Zhele
         template<typename _Regs, typename _CommonRegs, typename _ClockCtrl, IRQn_Type _IRQNumber, typename _DmaChannel>
         AdcCommon::AdcError Adc<_Regs, _CommonRegs, _ClockCtrl, _IRQNumber, _DmaChannel>::_error = AdcCommon::AdcError::NoError;
 
+#ifdef ADC2
+        IO_STRUCT_WRAPPER(ADC2, Adc2Regs, ADC_TypeDef);
+#endif
+#ifdef ADC3
+        IO_STRUCT_WRAPPER(ADC3, Adc3Regs, ADC_TypeDef);
+        IO_STRUCT_WRAPPER(ADC3_COMMON, Adc3CommonRegs, ADC_Common_TypeDef);
+#endif
         IO_STRUCT_WRAPPER(ADC1, Adc1Regs, ADC_TypeDef);
         IO_STRUCT_WRAPPER(ADC12_COMMON, Adc1CommonRegs, ADC_Common_TypeDef);
     }
@@ -581,6 +588,16 @@ namespace Zhele
     template<typename _DmaChannel = void>
     using Adc1 = Private::Adc<Private::Adc1Regs, Private::Adc1CommonRegs, Clock::Adc1Clock, ADC1_IRQn, _DmaChannel>;
     using Adc1NoDma = Adc1<>;
+#ifdef ADC2
+    template<typename _DmaChannel = void>
+    using Adc2 = Private::Adc<Private::Adc2Regs, Private::Adc1CommonRegs, Clock::Adc2Clock, ADC2_IRQn, _DmaChannel>;
+    using Adc2NoDma = Adc2<>;
+#endif
+#ifdef ADC3
+    template<typename _DmaChannel = void>
+    using Adc3 = Private::Adc<Private::Adc3Regs, Private::Adc3CommonRegs, Clock::Adc3Clock, ADC3_IRQn, _DmaChannel>;
+    using Adc3NoDma = Adc3<>;
+#endif
 }
 
 #endif //! ZHELE_PLATFORM_STM32_H5_ADC_H

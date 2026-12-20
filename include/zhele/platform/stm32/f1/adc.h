@@ -60,10 +60,26 @@ namespace Zhele
             Zhele::IO::Pc4,
             Zhele::IO::Pc5>;
 
+#ifdef ADC2
+        IO_STRUCT_WRAPPER(ADC2, Adc2Regs, ADC_TypeDef);
+#endif
+#ifdef ADC3
+        IO_STRUCT_WRAPPER(ADC3, Adc3Regs, ADC_TypeDef);
+        using Adc3Pins = IO::PinList<IO::Pa0, IO::Pa1, IO::Pa2, IO::Pa3,
+            IO::Pf6, IO::Pf7, IO::Pf8, IO::Pf9, IO::Pf10, IO::NullPin,
+            IO::Pc0, IO::Pc1, IO::Pc2, IO::Pc3, IO::NullPin, IO::NullPin>;
+#endif
         IO_STRUCT_WRAPPER(ADC1, Adc1Regs, ADC_TypeDef);
     }
 
     using Adc1 = Private::Adc<Private::Adc1Regs, Clock::Adc1Clock, Private::Adc1Pins, Dma1Channel1>;
+#ifdef ADC2
+    // ADC2 shares ADC1's vector and has no independent DMA request.
+    using Adc2 = Private::Adc<Private::Adc2Regs, Clock::Adc2Clock, Private::Adc1Pins, void>;
+#endif
+#ifdef ADC3
+    using Adc3 = Private::Adc<Private::Adc3Regs, Clock::Adc3Clock, Private::Adc3Pins, Dma2Channel5>;
+#endif
 }
 
 #endif //! ZHELE_PLATFORM_STM32_F1_ADC_H

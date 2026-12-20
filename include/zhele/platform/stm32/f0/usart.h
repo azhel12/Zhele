@@ -105,14 +105,129 @@ namespace Zhele
             static constexpr std::array<uint8_t, 2> alt_functions{1, 1};
         };
 
+#if defined(USART8)
+        inline constexpr IRQn_Type SharedUsartIrq = USART3_8_IRQn;
+#elif defined(USART6)
+        inline constexpr IRQn_Type SharedUsartIrq = USART3_6_IRQn;
+#elif defined(USART3)
+        inline constexpr IRQn_Type SharedUsartIrq = USART3_4_IRQn;
+#endif
         IO_STRUCT_WRAPPER(USART1, Usart1Regs, USART_TypeDef);
     #if defined(USART2)
         IO_STRUCT_WRAPPER(USART2, Usart2Regs, USART_TypeDef);
     #endif
+#ifdef USART3
+        IO_STRUCT_WRAPPER(USART3, Usart3Regs, USART_TypeDef);
+        struct Usart3TxPins
+        {
+            using io_pins = IO::PinList<IO::Pb10>;
+            static constexpr std::array<uint8_t, 1> alt_functions{4};
+        };
+        struct Usart3RxPins
+        {
+            using io_pins = IO::PinList<IO::Pb11>;
+            static constexpr std::array<uint8_t, 1> alt_functions{4};
+        };
+#endif
+#ifdef USART4
+        IO_STRUCT_WRAPPER(USART4, Usart4Regs, USART_TypeDef);
+        struct Usart4TxPins
+        {
+            using io_pins = IO::PinList<IO::Pc10>;
+            static constexpr std::array<uint8_t, 1> alt_functions{0};
+        };
+        struct Usart4RxPins
+        {
+            using io_pins = IO::PinList<IO::Pc11>;
+            static constexpr std::array<uint8_t, 1> alt_functions{0};
+        };
+#endif
+#ifdef USART5
+        IO_STRUCT_WRAPPER(USART5, Usart5Regs, USART_TypeDef);
+        struct Usart5TxPins
+        {
+            using io_pins = IO::PinList<IO::Pc12>;
+            static constexpr std::array<uint8_t, 1> alt_functions{2};
+        };
+        struct Usart5RxPins
+        {
+            using io_pins = IO::PinList<IO::Pd2>;
+            static constexpr std::array<uint8_t, 1> alt_functions{2};
+        };
+#endif
+#ifdef USART6
+        IO_STRUCT_WRAPPER(USART6, Usart6Regs, USART_TypeDef);
+        struct Usart6TxPins
+        {
+            using io_pins = IO::PinList<IO::Pc0>;
+            static constexpr std::array<uint8_t, 1> alt_functions{2};
+        };
+        struct Usart6RxPins
+        {
+            using io_pins = IO::PinList<IO::Pc1>;
+            static constexpr std::array<uint8_t, 1> alt_functions{2};
+        };
+#endif
+#ifdef USART7
+        IO_STRUCT_WRAPPER(USART7, Usart7Regs, USART_TypeDef);
+        struct Usart7TxPins
+        {
+            using io_pins = IO::PinList<IO::Pc0>;
+            static constexpr std::array<uint8_t, 1> alt_functions{1};
+        };
+        struct Usart7RxPins
+        {
+            using io_pins = IO::PinList<IO::Pc1>;
+            static constexpr std::array<uint8_t, 1> alt_functions{1};
+        };
+#endif
+#ifdef USART8
+        IO_STRUCT_WRAPPER(USART8, Usart8Regs, USART_TypeDef);
+        struct Usart8TxPins
+        {
+            using io_pins = IO::PinList<IO::Pc2>;
+            static constexpr std::array<uint8_t, 1> alt_functions{2};
+        };
+        struct Usart8RxPins
+        {
+            using io_pins = IO::PinList<IO::Pc3>;
+            static constexpr std::array<uint8_t, 1> alt_functions{2};
+        };
+#endif
     }
     using Usart1 = Private::Usart<Private::Usart1Regs, USART1_IRQn, Clock::Usart1Clock, Private::Usart1TxPins, Private::Usart1RxPins, Dma1Channel2, Dma1Channel3>;
 #if defined (USART2)
     using Usart2 = Private::Usart<Private::Usart2Regs, USART2_IRQn, Clock::Usart2Clock, Private::Usart2TxPins, Private::Usart2RxPins, Dma1Channel4, Dma1Channel5>;
+#endif
+
+#ifdef USART3
+    using Usart3 = Private::Usart<Private::Usart3Regs, Private::SharedUsartIrq, Clock::Usart3Clock,
+        Private::Usart3TxPins, Private::Usart3RxPins, void, void>;
+#endif
+
+#ifdef USART4
+    using Usart4 = Private::Usart<Private::Usart4Regs, Private::SharedUsartIrq, Clock::Usart4Clock,
+        Private::Usart4TxPins, Private::Usart4RxPins, void, void>;
+#endif
+
+#ifdef USART5
+    using Usart5 = Private::Usart<Private::Usart5Regs, Private::SharedUsartIrq, Clock::Usart5Clock,
+        Private::Usart5TxPins, Private::Usart5RxPins, void, void>;
+#endif
+
+#ifdef USART6
+    using Usart6 = Private::Usart<Private::Usart6Regs, Private::SharedUsartIrq, Clock::Usart6Clock,
+        Private::Usart6TxPins, Private::Usart6RxPins, void, void>;
+#endif
+
+#ifdef USART7
+    using Usart7 = Private::Usart<Private::Usart7Regs, Private::SharedUsartIrq, Clock::Usart7Clock,
+        Private::Usart7TxPins, Private::Usart7RxPins, void, void>;
+#endif
+
+#ifdef USART8
+    using Usart8 = Private::Usart<Private::Usart8Regs, Private::SharedUsartIrq, Clock::Usart8Clock,
+        Private::Usart8TxPins, Private::Usart8RxPins, void, void>;
 #endif
 }
 
