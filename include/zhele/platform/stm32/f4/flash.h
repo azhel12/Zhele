@@ -56,7 +56,12 @@ namespace Zhele
         if (!UnlockOptionBytes())
             return false;
 
-        constexpr uint32_t errors = FLASH_SR_OPERR | FLASH_SR_WRPERR
+        constexpr uint32_t errors = FLASH_SR_WRPERR
+#if defined(FLASH_SR_OPERR)
+            | FLASH_SR_OPERR
+#else
+            | FLASH_SR_SOP
+#endif
             | FLASH_SR_PGAERR | FLASH_SR_PGPERR | FLASH_SR_PGSERR | FLASH_SR_RDERR;
         FLASH->SR = errors | FLASH_SR_EOP;
         FLASH->OPTCR = newOptions;
