@@ -333,17 +333,27 @@ namespace Zhele::Clock
     using RtcClock = ClockControl<PeriphClockEnable11, RCC_APB1ENR1_RTCAPBEN, Apb1Clock>;
     using WatchDogClock = ClockControl<PeriphClockEnable11, RCC_APB1ENR1_WWDGEN, Apb1Clock>;
     using Spi2Clock = ClockControl<PeriphClockEnable11, RCC_APB1ENR1_SPI2EN, Apb1Clock>;
+#ifdef RCC_APB1ENR1_SPI3EN
     using Spi3Clock = ClockControl<PeriphClockEnable11, RCC_APB1ENR1_SPI3EN, Apb1Clock>;
+#endif
     using Usart2Clock = ClockControl<PeriphClockEnable11, RCC_APB1ENR1_USART2EN, Apb1Clock>;
+#ifdef RCC_APB1ENR1_USART3EN
     using Usart3Clock = ClockControl<PeriphClockEnable11, RCC_APB1ENR1_USART3EN, Apb1Clock>;
+#endif
+#if defined(RCC_APB1ENR1_UART4EN)
     using Uart4Clock = ClockControl<PeriphClockEnable11, RCC_APB1ENR1_UART4EN, Apb1Clock>;
+#endif
     using I2c1Clock = ClockControl<PeriphClockEnable11, RCC_APB1ENR1_I2C1EN, Apb1Clock>;
     using I2c2Clock = ClockControl<PeriphClockEnable11, RCC_APB1ENR1_I2C2EN, Apb1Clock>;
+#ifdef RCC_APB1ENR1_USBEN
     using UsbClock = ClockControl<PeriphClockEnable11, RCC_APB1ENR1_USBEN, Apb1Clock>;
+#endif
     using FdCanClock = ClockControl<PeriphClockEnable11, RCC_APB1ENR1_FDCANEN, Apb1Clock>;
     using PowerClock = ClockControl<PeriphClockEnable11, RCC_APB1ENR1_PWREN, Apb1Clock>;
     using PwrClock = PowerClock;
+#ifdef RCC_APB1ENR1_I2C3EN
     using I2c3Clock = ClockControl<PeriphClockEnable11, RCC_APB1ENR1_I2C3EN, Apb1Clock>;
+#endif
     using LpTim1Clock = ClockControl<PeriphClockEnable11, RCC_APB1ENR1_LPTIM1EN, Apb1Clock>;
 #if defined (RCC_APB1ENR1_TIM5EN)
     using Tim5Clock = ClockControl<PeriphClockEnable11, RCC_APB1ENR1_TIM5EN, Apb1Clock>;
@@ -354,7 +364,9 @@ namespace Zhele::Clock
 
     // APB1 (ENR2)
     using LpUart1Clock = ClockControl<PeriphClockEnable12, RCC_APB1ENR2_LPUART1EN, Apb1Clock>;
+#ifdef RCC_APB1ENR2_UCPD1EN
     using Ucpd1Clock = ClockControl<PeriphClockEnable12, RCC_APB1ENR2_UCPD1EN, Apb1Clock>;
+#endif
 #if defined (RCC_APB1ENR2_I2C4EN)
     using I2c4Clock = ClockControl<PeriphClockEnable12, RCC_APB1ENR2_I2C4EN, Apb1Clock>;
 #endif
@@ -368,7 +380,9 @@ namespace Zhele::Clock
     using Tim15Clock = ClockControl<PeriphClockEnable2, RCC_APB2ENR_TIM15EN, Apb2Clock>;
     using Tim16Clock = ClockControl<PeriphClockEnable2, RCC_APB2ENR_TIM16EN, Apb2Clock>;
     using Tim17Clock = ClockControl<PeriphClockEnable2, RCC_APB2ENR_TIM17EN, Apb2Clock>;
+#ifdef RCC_APB2ENR_SAI1EN
     using Sai1Clock = ClockControl<PeriphClockEnable2, RCC_APB2ENR_SAI1EN, Apb2Clock>;
+#endif
 #if defined (RCC_APB2ENR_SPI4EN)
     using Spi4Clock = ClockControl<PeriphClockEnable2, RCC_APB2ENR_SPI4EN, Apb2Clock>;
 #endif

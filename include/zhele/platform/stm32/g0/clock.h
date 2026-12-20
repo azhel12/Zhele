@@ -92,14 +92,15 @@ namespace Zhele::Clock
 #if defined (RCC_PLLCFGR_PLLQ_Pos)
     inline unsigned PllClock::GetUsbOutputDivider()
     {
-        return PllQ::Get();
+        return PllQ::Get() + 1;
     }
 
     template<unsigned divider>
     inline void PllClock::SetUsbOutputDivider()
     {
-        static_assert(2 <= multiplier && multiplier <= (PllQ::MaxValue + 1), "Invalid divider value!");
-        PllQ::Set(divider);
+        static_assert(2 <= divider && divider <= (PllQ::MaxValue + 1), "Invalid divider value!");
+        RCC->PLLCFGR |= RCC_PLLCFGR_PLLQEN;
+        PllQ::Set(divider - 1);
     }
 #endif
 
@@ -263,6 +264,7 @@ namespace Zhele::Clock
 #endif
 #if defined (RCC_APBENR1_DAC1EN)
     using Dac1Clock = ClockControl<PeriphClockEnable1, RCC_APBENR1_DAC1EN, ApbClock>;
+    using DacClock = Dac1Clock;
 #endif
 #if defined (RCC_APBENR1_USART3EN)
     using Usart3Clock = ClockControl<PeriphClockEnable1, RCC_APBENR1_USART3EN, ApbClock>;

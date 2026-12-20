@@ -215,8 +215,12 @@ namespace Zhele::Clock
     };
     
     IO_REG_WRAPPER(RCC->AHB1ENR, Ahb1ClockEnableReg, uint32_t);
+#if defined(RCC_AHB2ENR_OTGFSEN) || defined(RCC_AHB2ENR_RNGEN) || defined(RCC_AHB2ENR_CRYPEN)
     IO_REG_WRAPPER(RCC->AHB2ENR, Ahb2ClockEnableReg, uint32_t);
+#endif
+#if defined(RCC_AHB3ENR_FMCEN) || defined(RCC_AHB3ENR_FSMCEN) || defined(RCC_AHB3ENR_QSPIEN)
     IO_REG_WRAPPER(RCC->AHB3ENR, Ahb3ClockEnableReg, uint32_t);
+#endif
     
     IO_REG_WRAPPER(RCC->APB1ENR, PeriphClockEnable1, uint32_t);
     IO_REG_WRAPPER(RCC->APB2ENR, PeriphClockEnable2, uint32_t);
@@ -254,7 +258,7 @@ namespace Zhele::Clock
         using CcmDataRamClock = ClockControl<Ahb1ClockEnableReg, RCC_AHB1ENR_CCMDATARAMEN, AhbClock>;
     #endif
     #if defined (RCC_AHB1ENR_DMA2DEN)
-        using Dma2Clock = ClockControl<Ahb1ClockEnableReg, RCC_AHB1ENR_DMA2DEN, AhbClock>;
+        using Dma2dClock = ClockControl<Ahb1ClockEnableReg, RCC_AHB1ENR_DMA2DEN, AhbClock>;
     #endif
     #if defined (RCC_AHB1ENR_ETHMACEN)
         using EthMacClock = ClockControl<Ahb1ClockEnableReg, RCC_AHB1ENR_ETHMACEN, AhbClock>;
