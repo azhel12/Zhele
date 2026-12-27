@@ -214,6 +214,7 @@ namespace Zhele::Clock
 
   // AHB peripherals
   using Dma1Clock   = PeriphClock<AhbPeriphClockEnable,  RCC_DMA1EN,   AhbClock>;
+  using UsbfsClock  = PeriphClock<AhbPeriphClockEnable,  RCC_USBFS,    AhbClock>;
 }
 
 #endif // ZHELE_PLATFORM_CH32_V2_CLOCK_H

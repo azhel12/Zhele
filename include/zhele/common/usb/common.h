@@ -42,6 +42,7 @@ namespace Zhele::Usb
         Storage = 0x08, ///< Storage device
         Hub = 0x09, ///< Hub
         CdcData = 0x0a, ///< CDC Data
+        Miscellaneous = 0xef, ///< Composite device with interface association descriptors
         VendorSpecified = 0xff ///< Vendor specified device
     };
     using InterfaceClass = DeviceAndInterfaceClass; // legacy
