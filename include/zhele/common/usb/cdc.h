@@ -26,6 +26,7 @@ namespace Zhele::Usb
         SetLineCoding = 0x20, ///< Set line coding
         GetLineCoding = 0x21, ///< Get line coding
         SetControlLineState = 0x22, ///< Set control line state
+        SendBreak = 0x23, ///< Set or clear break signaling
     };
 
 #pragma pack(push, 1)
@@ -108,10 +109,12 @@ namespace Zhele::Usb
             case CdcRequest::GetLineCoding:
                 _Ep0::SendData(&_lineCoding, sizeof(LineCoding));
                 break;
+            case CdcRequest::SendBreak:
             case CdcRequest::SetControlLineState:
                 _Ep0::SendZLP();
                 break;
             default:
+                _Ep0::SetTxStatus(EndpointStatus::Stall);
                 break;
             }
         }

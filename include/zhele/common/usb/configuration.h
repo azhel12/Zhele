@@ -54,7 +54,7 @@ namespace Zhele::Usb
                 InterfacesCount,
                 Number,
                 StringIndex,
-                static_cast<uint8_t>(((Attributes.RemoteWakeup ? 1 : 0) << 5) | ((Attributes.SelfPowered ? 1 : 0) << 6)),
+                static_cast<uint8_t>(0x80 | ((Attributes.RemoteWakeup ? 1 : 0) << 5) | ((Attributes.SelfPowered ? 1 : 0) << 6)),
                 MaxPower
             };
         }
