@@ -1,2 +1,5 @@
 add_subdirectory(AdcInjectedCdc)
 add_subdirectory(AdcRegularCdc)
+add_subdirectory(Combined)
+add_subdirectory(Injected)
+add_subdirectory(Regular)

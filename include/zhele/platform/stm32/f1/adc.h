@@ -14,34 +14,79 @@
 #include <zhele/iopins.h>
 #include <zhele/pinlist.h>
 
+#include <cstdint>
+
+namespace Zhele::Private
+{
+    struct AdcTriggerSources
+    {
+        enum class RegularTrigger : uint8_t
+        {
+            Timer1CC1 = 0,
+            Timer1CC2 = 1,
+            Timer1CC3 = 2,
+#if defined(TIM2)
+            Timer2CC2 = 3,
+#endif
+#if defined(TIM3)
+            Timer3TRGO = 4,
+#endif
+#if defined(TIM4)
+            Timer4CC4 = 5,
+#endif
+            Exti11 = 6,
+        };
+        enum class InjectedTrigger : uint8_t
+        {
+            Timer1TRGO = 0,
+            Timer1CC4 = 1,
+#if defined(TIM2)
+            Timer2TRGO = 2,
+            Timer2CC1 = 3,
+#endif
+#if defined(TIM3)
+            Timer3CC4 = 4,
+#endif
+#if defined(TIM4)
+            Timer4TRGO = 5,
+#endif
+            Exti15 = 6,
+        };
+    };
+
+#ifdef ADC3
+    struct Adc3TriggerSources
+    {
+        enum class RegularTrigger : uint8_t
+        {
+            Timer3CC1 = 0,
+            Timer2CC3 = 1,
+            Timer1CC3 = 2,
+            Timer8CC1 = 3,
+            Timer8TRGO = 4,
+            Timer5CC1 = 5,
+            Timer5CC3 = 6,
+        };
+        enum class InjectedTrigger : uint8_t
+        {
+            Timer1TRGO = 0,
+            Timer1CC4 = 1,
+            Timer4CC3 = 2,
+            Timer8CC2 = 3,
+            Timer8CC4 = 4,
+            Timer5TRGO = 5,
+            Timer5CC4 = 6,
+        };
+    };
+#endif
+}
+
 #include "../common/adc.h"
 
 namespace Zhele
 {
     namespace Private
     {
-        template <typename _Regs, typename _ClockCtrl, typename _InputPins, typename _DmaChannel>
-        class Adc : public AdcBase<_Regs, _ClockCtrl, _InputPins, _DmaChannel>
-        {
-        public:
-            // External trigger for regular channels
-            enum class RegularTrigger : uint8_t
-            {
-                Timer1TRGO = 0, //< Timer 1 TRGO
-                Timer1CC4, //< Timer 1 CC4
-                Timer2TRGO, //< Timer 2 TRGO
-                Timer3TRGO, //< Timer 3 TRGO
-                Timer15TRGO, //< Timer 15 TRGO
-            };
-
-            // Trigger mode
-            enum class TriggerMode
-            {
-                Disabled, //< Trigger detection disabled,
-                RisingFalling, // Detection on both rising and falling edge
-            };
-        };
-
         using Adc1Pins = Zhele::IO::PinList<
             Zhele::IO::Pa0,
             Zhele::IO::Pa1,
@@ -72,13 +117,13 @@ namespace Zhele
         IO_STRUCT_WRAPPER(ADC1, Adc1Regs, ADC_TypeDef);
     }
 
-    using Adc1 = Private::Adc<Private::Adc1Regs, Clock::Adc1Clock, Private::Adc1Pins, Dma1Channel1>;
+    using Adc1 = Private::AdcBase<Private::Adc1Regs, Clock::Adc1Clock, Private::Adc1Pins, Dma1Channel1>;
 #ifdef ADC2
     // ADC2 shares ADC1's vector and has no independent DMA request.
-    using Adc2 = Private::Adc<Private::Adc2Regs, Clock::Adc2Clock, Private::Adc1Pins, void>;
+    using Adc2 = Private::AdcBase<Private::Adc2Regs, Clock::Adc2Clock, Private::Adc1Pins, void>;
 #endif
 #ifdef ADC3
-    using Adc3 = Private::Adc<Private::Adc3Regs, Clock::Adc3Clock, Private::Adc3Pins, Dma2Channel5>;
+    using Adc3 = Private::AdcBase<Private::Adc3Regs, Clock::Adc3Clock, Private::Adc3Pins, Dma2Channel5, Private::Adc3TriggerSources>;
 #endif
 }
 

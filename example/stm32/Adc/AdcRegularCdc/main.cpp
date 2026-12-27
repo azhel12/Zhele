@@ -5,6 +5,7 @@
 #include <zhele/timer.h>
 #include <zhele/usb.h>
 
+#include <array>
 #include <cstdio> // For sprintf
 
 using namespace Zhele;
@@ -33,9 +34,9 @@ using Led = IO::Pc13Inv;
 void ConfigureClock();
 void ConfigureTimer();
 
-void AdcRegularCallback(uint16_t *data, uint32_t count);
+void AdcRegularCallback(std::span<uint16_t> data);
 
-uint16_t Buffer[3];
+std::array<uint16_t, 3> Buffer;
 
 int main()
 {
@@ -97,15 +98,15 @@ void ConfigureClock()
 template<>
 void CdcDataEndpoint::HandleRx()
 {
-    Adc1::StartRegular({0, 1, 2}, Buffer, 1);
+    Adc1::StartRegular({0, 1, 2}, Buffer);
     CdcDataEndpoint::SetRxStatus(EndpointStatus::Valid);
 }
 
-void AdcRegularCallback(uint16_t* data, uint32_t count)
+void AdcRegularCallback(std::span<uint16_t> data)
 {
-    char buffer[64];
-    sprintf(buffer, "Ch0:%d\r\nCh1:%d\r\nCh2:%d\r\n", Buffer[0], Buffer[1], Buffer[2]);
-    CdcDataEndpoint::SendData(buffer, strlen(buffer));
+    std::array<char, 64> buffer;
+    sprintf(buffer.data(), "Ch0:%d\r\nCh1:%d\r\nCh2:%d\r\n", data[0], data[1], data[2]);
+    CdcDataEndpoint::SendData(buffer.data(), strlen(buffer.data()));
 }
 
 extern "C"
@@ -123,6 +124,13 @@ extern "C"
         // Sorry, but you must write device`s CommonHandler call by yourself.
         MyDevice::CommonHandler();
     }
+
+#if defined(STM32F1)
+    void DMA1_Channel1_IRQHandler()
+    {
+        Zhele::Dma1Channel1::IrqHandler();
+    }
+#endif
 
     void ADC1_IRQHandler()
     {

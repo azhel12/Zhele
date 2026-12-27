@@ -5,6 +5,7 @@
 #include <zhele/timer.h>
 #include <zhele/usb.h>
 
+#include <array>
 #include <cstdio> // For sprintf
 
 using namespace Zhele;
@@ -47,7 +48,8 @@ int main()
 
     MyDevice::Enable();
 
-    while (!MyDevice::IsDeviceConfigured()) continue;
+    while (!MyDevice::IsDeviceConfigured()) {
+    }
 
     ConfigureTimer();
 
@@ -145,9 +147,9 @@ extern "C"
 
         if(Adc1::GetError() == Adc1::AdcError::NoError)        
         {
-            char buffer[32];
-            sprintf(buffer, "Adc: %d\r\n", value);
-            CdcDataEndpoint::SendData(buffer, strlen(buffer));
+            std::array<char, 32> buffer;
+            sprintf(buffer.data(), "Adc: %d\r\n", value);
+            CdcDataEndpoint::SendData(buffer.data(), strlen(buffer.data()));
         }
         if(Adc1::GetError() == Adc1::AdcError::ArgumentError)
         {
