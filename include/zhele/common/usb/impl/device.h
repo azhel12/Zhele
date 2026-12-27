@@ -70,9 +70,9 @@ namespace Zhele::Usb
             .VendorId = _VendorId,
             .ProductId = _ProductId,
             .DeviceReleaseNumber = _DeviceReleaseNumber,
-            .ManufacturerStringIndex = (std::is_same_v<decltype(_Manufacturer), decltype(template_utils::EmptyFixedString16)>) ? 0 : 1,
-            .ProductStringIndex = (std::is_same_v<decltype(_Product), decltype(template_utils::EmptyFixedString16)>) ? 0 : 2,
-            .SerialNumberStringIndex = (std::is_same_v<decltype(_Serial), decltype(template_utils::EmptyFixedString16)>) ? 0 : 3,
+            .ManufacturerStringIndex = _Manufacturer.Size == 0 ? 0 : 1,
+            .ProductStringIndex = _Product.Size == 0 ? 0 : 2,
+            .SerialNumberStringIndex = _Serial.Size == 0 ? 0 : 3,
             .ConfigurationsCount = sizeof...(_Configurations)
         };
     }
@@ -123,6 +123,8 @@ namespace Zhele::Usb
     USB_DEVICE_TEMPLATE_ARGS
     void USB_DEVICE_TEMPLATE_QUALIFIER::HandleSetupRequest(SetupPacket* setupRequest)
     {
+        // A new SETUP aborts any pending control OUT transfer.
+        _Ep0::ResetOutDataTransferCallback();
         if (setupRequest->RequestType.Recipient == 1) {
             _ifHandlers.HandleSetupRequest(setupRequest->Index & 0xff);
             return;
@@ -158,8 +160,7 @@ namespace Zhele::Usb
                 break;
             }
             case GetDescriptorParameter::StringManDescriptor: {
-                if constexpr (!std::is_same_v<decltype(_Manufacturer), decltype(template_utils::EmptyFixedString16)>)
-                {
+                if constexpr (_Manufacturer.Size != 0) {
                     static constexpr auto descriptor = BuildStringDescriptor(_Manufacturer);
                     static constexpr auto size = descriptor.size() * sizeof(descriptor[0]);
                     _Ep0::SendData(descriptor.data(), setupRequest->Length < size ? setupRequest->Length : size);
@@ -168,8 +169,7 @@ namespace Zhele::Usb
             }
 
             case GetDescriptorParameter::StringProdDescriptor: {
-                if constexpr (!std::is_same_v<decltype(_Product), decltype(template_utils::EmptyFixedString16)>)
-                {
+                if constexpr (_Product.Size != 0) {
                     static constexpr auto descriptor = BuildStringDescriptor(_Product);
                     static constexpr auto size = descriptor.size() * sizeof(descriptor[0]);
                     _Ep0::SendData(descriptor.data(), setupRequest->Length < size ? setupRequest->Length : size);
@@ -177,8 +177,7 @@ namespace Zhele::Usb
                 }
             }
             case GetDescriptorParameter::StringSerialNumberDescriptor: {
-                if constexpr (!std::is_same_v<decltype(_Serial), decltype(template_utils::EmptyFixedString16)>)
-                {
+                if constexpr (_Serial.Size != 0) {
                     static constexpr auto descriptor = BuildStringDescriptor(_Serial);
                     static constexpr auto size = descriptor.size() * sizeof(descriptor[0]);
                     _Ep0::SendData(descriptor.data(), setupRequest->Length < size ? setupRequest->Length : size);

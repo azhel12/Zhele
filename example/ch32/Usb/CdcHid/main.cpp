@@ -43,17 +43,38 @@ using Report = HidReport<
     0x09, 0x03, 0x81, 0x02, // Input
     0xc0>;
 
+using LedHid = HidInterface<2, 0, 0, 0, HidImpl<0x0111, Report>, Ep0, LedReports>;
+
+static uint8_t ledState;
+
+template<>
+std::span<const uint8_t> LedHid::GetReport(HidReportType type, uint8_t id)
+{
+    if (type == HidReportType::Input && id == 0) {
+        return {&ledState, 1};
+    }
+    return {};
+}
+
+template<>
+bool LedHid::SetReport(HidReportType type, uint8_t id, std::span<const uint8_t> data)
+{
+    if (type != HidReportType::Output || id != 0 || data.size() != 1 || data[0] > 1) {
+        return false;
+    }
+    ledState = data[0];
+    ledState ? Led::Set() : Led::Clear();
+    return true;
+}
+
 template<>
 void LedReports::HandleRx()
 {
-    if (RxBufferCount::Get() == 1 && RxBuffer[0] <= 1) {
-        RxBuffer[0] ? Led::Set() : Led::Clear();
-        SendData(RxBuffer, 1, nullptr);
+    if (LedHid::SetReport(HidReportType::Output, 0, {RxBuffer, RxBufferCount::Get()})) {
+        SendData(&ledState, 1, nullptr);
     }
     SetRxStatus(EndpointStatus::Valid);
 }
-
-using LedHid = HidInterface<2, 0, 0, 0, HidImpl<0x0111, Report>, Ep0, LedReports>;
 
 using Config = Configuration<1, 50, false, false, CdcControl, CdcData, LedHid>;
 // Example VID/PID only.
