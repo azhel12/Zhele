@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CH32X035 · Проверка USB</title>
+<style>
+body{max-width:38rem;margin:8vh auto;padding:0 1rem;font:16px/1.5 system-ui;color:#162636;background:#f4f7fa}
+section{padding:1.5rem;margin:1rem 0;background:white;border:1px solid #d5dee6;border-radius:12px}
+h2{margin:0 0 1rem;font-size:1.2rem}button{padding:.7rem 1rem;margin:0 .25rem .4rem 0;border:none;border-radius:6px;background:#075e69;color:white;font:inherit;cursor:pointer}
+button:disabled{background:#dce4eb;color:#516477;cursor:default}output{display:block;margin-top:.7rem}
+</style>
+<h1>CH32X035 · USB</h1>
+<p>0483:5712 · Откройте в Chrome или Edge. Закройте терминал, если он занимает COM-порт.</p>
+<section><h2>HID · Светодиод PB12</h2>
+<button id="connect">Выбрать HID</button>
+<button id="on" disabled>Включить</button>
+<button id="off" disabled>Выключить</button>
+<output id="led">Устройство не выбрано</output></section>
+<section><h2>CDC · Эхо</h2>
+<button id="echo">Выбрать порт и проверить</button>
+<output id="result">Сравнение 257 байтов, включая 0x00 и 0xff</output></section>
+<script>
+const el = id => document.getElementById(id);
+let device;
+function connected(ok) {
+    el('on').disabled = el('off').disabled = !ok;
+    el('connect').disabled = ok;
+}
+el('connect').onclick = async () => {
+    try {
+        const [hid] = await navigator.hid.requestDevice({filters:[{vendorId:0x0483,productId:0x5712,usagePage:0xff00}]});
+        if (!hid) return;
+        await hid.open();
+        device = hid;
+        hid.oninputreport = e => {
+            el('led').textContent = 'Ответ устройства · PB12 = ' + e.data.getUint8(0);
+        };
+        connected(true);
+        el('led').textContent = 'HID подключён';
+    } catch (e) { el('led').textContent = e.message; }
+};
+navigator.hid?.addEventListener('disconnect', e => {
+    if (device === e.device) {
+        connected(false);
+        el('led').textContent = 'HID отключён';
+    }
+});
+async function setLed(value) {
+    el('led').textContent = 'Ожидание ответа…';
+    try { await device.sendReport(0, Uint8Array.of(value)); }
+    catch (e) { el('led').textContent = e.message; }
+}
+el('on').onclick = () => setLed(1);
+el('off').onclick = () => setLed(0);
+el('echo').onclick = async () => {
+    let port, reader, writer, timer;
+    el('echo').disabled = true;
+    try {
+        port = await navigator.serial.requestPort({filters:[{usbVendorId:0x0483,usbProductId:0x5712}]});
+        await port.open({baudRate:115200});
+        reader = port.readable.getReader();
+        writer = port.writable.getWriter();
+        const data = Uint8Array.from({length:257}, (_,i) => i);
+        el('result').textContent = 'Проверка…';
+        timer = setTimeout(() => reader.cancel(), 3000);
+        await writer.write(data);
+        let pos = 0;
+        while (pos < data.length) {
+            const {value, done} = await reader.read();
+            if (done) throw Error('Получено ' + pos + ' из 257 байтов');
+            for (const byte of value) {
+                if (byte !== data[pos]) throw Error('Несовпадение на позиции ' + pos);
+                pos++;
+            }
+        }
+        el('result').textContent = 'Все 257 байтов совпали';
+    } catch (e) { el('result').textContent = e.message; }
+    finally {
+        clearTimeout(timer);
+        reader?.releaseLock();
+        writer?.releaseLock();
+        el('echo').disabled = false;
+        if (port?.readable) await port.close();
+    }
+};
+</script>
+</html>

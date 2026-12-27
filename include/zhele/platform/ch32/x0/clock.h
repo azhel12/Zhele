@@ -83,6 +83,7 @@ namespace Zhele::Clock
         static ClockFrequenceT ClockFreq() { return BusClock::ClockFreq(); }
     };
 
+    using AfioClock   = PeriphClock<Apb2PeriphClockEnable, RCC_AFIOEN,   Apb2Clock>;
     using Usart1Clock = PeriphClock<Apb2PeriphClockEnable, RCC_USART1EN, Apb2Clock>;
     using Spi1Clock   = PeriphClock<Apb2PeriphClockEnable, RCC_SPI1EN,   Apb2Clock>;
     using Tim1Clock   = PeriphClock<Apb2PeriphClockEnable, RCC_TIM1EN,   Apb2Clock>;
@@ -95,6 +96,7 @@ namespace Zhele::Clock
     using Tim3Clock   = PeriphClock<Apb1PeriphClockEnable, RCC_TIM3EN,   Apb1Clock>;
 
     using Dma1Clock   = PeriphClock<AhbPeriphClockEnable,  RCC_DMA1EN,   AhbClock>;
+    using UsbfsClock  = PeriphClock<AhbPeriphClockEnable,  RCC_USBFS,    AhbClock>;
 }
 
 #endif // ZHELE_PLATFORM_CH32_X0_CLOCK_H
