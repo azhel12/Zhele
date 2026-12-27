@@ -45,7 +45,7 @@ namespace Zhele
         RequestGen1 = 2,
         RequestGen2 = 3,
         RequestGen3 = 4,
-        Adc1 = 5,
+        AdcReq1 = 5,
         Dac1Ch1 = 6,
         Dac1Ch2 = 7,
         Tim6Up = 8,

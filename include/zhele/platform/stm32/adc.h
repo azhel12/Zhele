@@ -22,6 +22,8 @@
     #include "g4/adc.h"
 #elif defined(STM32H5)
     #include "h5/adc.h"
+#elif defined(STM32L4)
+    #include "l4/adc.h"
 #endif
 
 #endif // ZHELE_PLATFORM_STM32_ADC_H

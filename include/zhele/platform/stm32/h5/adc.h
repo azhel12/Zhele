@@ -18,14 +18,16 @@
 #include "dma.h"
 #include "iopins.h"
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <initializer_list>
+#include <span>
 #include <type_traits>
 
 namespace Zhele
 {
-    using AdcCallbackType = std::add_pointer_t<void(uint16_t* data, uint32_t count)>;
+    using AdcCallbackType = void (*)(std::span<uint16_t> data);
 
     namespace Private
     {
@@ -150,14 +152,16 @@ namespace Zhele
 
                 // The regulator needs ~10 us; at 250 MHz that is a few thousand cycles
                 for (volatile uint32_t i = 0; i < 4000; ++i)
-                    ;
+                {
+                }
 
                 Calibrate();
 
                 _Regs()->ISR = ADC_ISR_ADRDY;
                 _Regs()->CR |= ADC_CR_ADEN;
                 while ((_Regs()->ISR & ADC_ISR_ADRDY) == 0)
-                    ;
+                {
+                }
             }
 
             /**
@@ -176,7 +180,8 @@ namespace Zhele
                 _Regs()->CR &= ~ADC_CR_ADCALDIF;
                 _Regs()->CR |= ADC_CR_ADCAL;
                 while ((_Regs()->CR & ADC_CR_ADCAL) != 0)
-                    ;
+                {
+                }
             }
 
             /**
@@ -191,7 +196,8 @@ namespace Zhele
                 {
                     _Regs()->CR |= ADC_CR_ADDIS;
                     while ((_Regs()->CR & ADC_CR_ADEN) != 0)
-                        ;
+                    {
+                    }
                 }
             }
 
@@ -302,7 +308,8 @@ namespace Zhele
                 _Regs()->CR |= ADC_CR_ADSTART;
 
                 while ((_Regs()->ISR & ADC_ISR_EOC) == 0)
-                    ;
+                {
+                }
 
                 return static_cast<DataT>(_Regs()->DR);
             }
@@ -341,18 +348,17 @@ namespace Zhele
              * and its request line pointed at this ADC.
              *
              * @param [in] channels Channel numbers, in conversion order
-             * @param [in] channelsCount Number of channels (1..16)
-             * @param [out] dataBuffer Destination buffer
-             * @param [in] scanCount Number of complete sequences to store
+             * @param [out] dataBuffer Storage for one or more complete scans (up to 32767 samples)
              *
              * @retval true Started
              * @retval false ADC busy or arguments invalid
              */
-            static bool StartRegular(const uint8_t* channels, uint8_t channelsCount, DataT* dataBuffer, uint16_t scanCount)
+            static bool StartRegular(std::span<const uint8_t> channels, std::span<DataT> dataBuffer)
             {
                 static_assert(!std::is_same_v<_DmaChannel, void>, "StartRegular needs a DMA channel");
 
-                if (channelsCount == 0 || channelsCount > MaxRegular)
+                if (channels.empty() || channels.size() > MaxRegular || dataBuffer.empty()
+                    || dataBuffer.size_bytes() > UINT16_MAX || dataBuffer.size() % channels.size() != 0)
                 {
                     _error = AdcError::NotReady;
                     return false;
@@ -364,7 +370,7 @@ namespace Zhele
                     return false;
                 }
 
-                SetSequence(channels, channelsCount);
+                SetSequence(channels);
 
                 _error = AdcError::NoError;
 
@@ -372,7 +378,7 @@ namespace Zhele
                 _DmaChannel::SetTransferCallback(&DmaHandler);
                 _DmaChannel::Transfer(
                     _DmaChannel::Periph2Mem | _DmaChannel::MemIncrement | _DmaChannel::PSize16Bits | _DmaChannel::MSize16Bits,
-                    dataBuffer, &_Regs()->DR, static_cast<uint32_t>(channelsCount) * scanCount);
+                    dataBuffer.data(), &_Regs()->DR, dataBuffer.size());
 
                 // DMACFG = 1: circular, so the ADC keeps feeding the channel
                 _Regs()->CFGR |= (ADC_CFGR_CONT | ADC_CFGR_DMAEN | ADC_CFGR_DMACFG);
@@ -386,15 +392,14 @@ namespace Zhele
              * @brief Start a continuous, DMA-fed regular sequence
              *
              * @param [in] channels Channel numbers, in conversion order
-             * @param [out] dataBuffer Destination buffer
-             * @param [in] scanCount Number of complete sequences to store
+             * @param [out] dataBuffer Storage for one or more complete scans (up to 32767 samples)
              *
              * @retval true Started
              * @retval false ADC busy or arguments invalid
              */
-            static bool StartRegular(std::initializer_list<uint8_t> channels, DataT* dataBuffer, uint16_t scanCount)
+            static bool StartRegular(std::initializer_list<uint8_t> channels, std::span<DataT> dataBuffer)
             {
-                return StartRegular(channels.begin(), static_cast<uint8_t>(channels.size()), dataBuffer, scanCount);
+                return StartRegular(std::span<const uint8_t>(channels), dataBuffer);
             }
 
             /**
@@ -409,7 +414,8 @@ namespace Zhele
                 {
                     _Regs()->CR |= ADC_CR_ADSTP;
                     while ((_Regs()->CR & ADC_CR_ADSTP) != 0)
-                        ;
+                    {
+                    }
                 }
 
                 _Regs()->CFGR &= ~(ADC_CFGR_CONT | ADC_CFGR_DMAEN | ADC_CFGR_DMACFG);
@@ -423,7 +429,9 @@ namespace Zhele
             static AdcError GetError()
             {
                 if ((_Regs()->ISR & ADC_ISR_OVR) != 0)
+                {
                     return AdcError::Overflow;
+                }
 
                 return _error;
             }
@@ -467,7 +475,9 @@ namespace Zhele
                 int32_t raw = SingleConversion(TempSensorChannel);
 
                 if (cal2 == cal1)
+                {
                     return 0;
+                }
 
                 return static_cast<int16_t>(
                     (raw - static_cast<int32_t>(cal1)) * (TempSensorCal2Temp - TempSensorCal1Temp) * 10
@@ -488,10 +498,14 @@ namespace Zhele
             static void DmaHandler(void* data, unsigned size, bool success)
             {
                 if (!success)
+                {
                     _error = AdcError::TransferError;
+                }
 
                 if (_callback)
-                    _callback(reinterpret_cast<DataT*>(data), size);
+                {
+                    _callback({static_cast<DataT*>(data), size});
+                }
             }
 
             /**
@@ -513,9 +527,10 @@ namespace Zhele
             /**
              * @brief Program the regular sequence
              */
-            static void SetSequence(const uint8_t* channels, uint8_t count)
+            static void SetSequence(std::span<const uint8_t> channels)
             {
-                uint32_t sqr[4] = {static_cast<uint32_t>(count - 1), 0, 0, 0};
+                const auto count = channels.size();
+                std::array<uint32_t, 4> sqr = {static_cast<uint32_t>(count - 1), 0, 0, 0};
 
                 for (uint8_t i = 0; i < count; ++i)
                 {
