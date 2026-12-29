@@ -1,9 +1,6 @@
 /**
  * @file
  * Implement DMAMUX module for stm32c0 series
- *
- * STM32C0 uses the same DMAMUX IP as STM32G0 with identical request line
- * numbers, so the request/sync input mapping is shared with the G0 port.
  * The DMA controller has 3, 5 or 7 channels depending on the part.
  *
  * @author Alexey Zhelonkin
@@ -40,8 +37,7 @@ namespace Zhele
         Evt0 = 16,
         Evt1 = 17,
         Evt2 = 18,
-        Tim3Trgo = 19,
-        Tim1Trgo = 20,
+        Evt3 = 19,
         Tim14OC = 22,
     };
 
