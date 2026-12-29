@@ -161,6 +161,20 @@ namespace Zhele::Timers::Private
     #define GPTIMER_TEMPLATE_QUALIFIER GPTimer<_Regs, _ClockEnReg, _IRQNumber, _ChPins>
 
     GPTIMER_TEMPLATE_ARGS
+    void GPTIMER_TEMPLATE_QUALIFIER::EnableMainOutput()
+    {
+        if (IS_TIM_BREAK_INSTANCE(_Regs::Get()))
+            _Regs()->BDTR |= TIM_BDTR_MOE;
+    }
+
+    GPTIMER_TEMPLATE_ARGS
+    void GPTIMER_TEMPLATE_QUALIFIER::DisableMainOutput()
+    {
+        if (IS_TIM_BREAK_INSTANCE(_Regs::Get()))
+            _Regs()->BDTR &= ~TIM_BDTR_MOE;
+    }
+
+    GPTIMER_TEMPLATE_ARGS
     void GPTIMER_TEMPLATE_QUALIFIER::SlaveMode::EnableSlaveMode(Mode mode)
     {
         _Regs()->SMCR = (_Regs()->SMCR & ~TIM_SMCR_SMS_Msk) | static_cast<uint16_t>(mode);
@@ -289,7 +303,7 @@ namespace Zhele::Timers::Private
     {
         _Regs()->CCER = (_Regs()->CCER & ~(TIM_CCER_CC1NP << (_ChannelNumber * 4))) | (TIM_CCER_CC1E << (_ChannelNumber * 4));
         Channel::ModeBitField::Set(mode);
-        _Regs()->BDTR |= TIM_BDTR_MOE;
+        EnableMainOutput();
     }
 
     GPTIMER_TEMPLATE_ARGS
