@@ -52,8 +52,8 @@ namespace Zhele
         Clock::Usart2Clock,
         Private::Usart2TxPins,
         Private::Usart2RxPins,
-        Dma1Channel7,
-        Dma1Channel6>;
+        Dma1Channel6,
+        Dma1Channel7>;
 #endif
 }
 
