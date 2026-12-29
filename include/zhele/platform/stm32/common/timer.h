@@ -422,6 +422,12 @@ namespace Zhele::Timers
             };
 
         public:
+            /// Set BDTR.MOE for all timer outputs. Has no effect on timers without break support.
+            static void EnableMainOutput();
+
+            /// Clear BDTR.MOE for all timer outputs. Has no effect on timers without break support.
+            static void DisableMainOutput();
+
             class SlaveMode
             {
             public:
@@ -681,7 +687,7 @@ namespace Zhele::Timers
                 static void SetOutputPolarity(OutputPolarity polarity);
 
                 /**
-                 * @brief Set output mode
+                 * @brief Set output mode and enable the timer's main output where supported.
                  *
                  * @param [in] mode Output mode
                  *
