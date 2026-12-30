@@ -51,7 +51,7 @@ namespace Zhele
     template<typename _Module, typename _StreamRegs, unsigned _Stream, IRQn_Type _IRQNumber>
     using DmaStream = DmaChannel<_Module, _StreamRegs, _Stream, _IRQNumber>;
 
-    using Dma1 = DmaModule<Private::Dma1, Clock::Dma1Clock, 8>;
+    using Dma1 = DmaModule<Private::Dma1, Clock::Dma1Clock, 7>;
     using Dma1Stream1 = DmaStream<Dma1, Private::Dma1Stream1, 1, DMA1_Channel1_IRQn>;
     using Dma1Stream2 = DmaStream<Dma1, Private::Dma1Stream2, 2, DMA1_Channel2_IRQn>;
     using Dma1Stream3 = DmaStream<Dma1, Private::Dma1Stream3, 3, DMA1_Channel3_IRQn>;
@@ -61,7 +61,7 @@ namespace Zhele
     using Dma1Stream7 = DmaStream<Dma1, Private::Dma1Stream7, 7, DMA1_Channel7_IRQn>;
     
 
-    using Dma2 = DmaModule<Private::Dma2, Clock::Dma2Clock, 8>;
+    using Dma2 = DmaModule<Private::Dma2, Clock::Dma2Clock, 7>;
     using Dma2Stream1 = DmaStream<Dma2, Private::Dma2Stream1, 1, DMA2_Channel1_IRQn>;
     using Dma2Stream2 = DmaStream<Dma2, Private::Dma2Stream2, 2, DMA2_Channel2_IRQn>;
     using Dma2Stream3 = DmaStream<Dma2, Private::Dma2Stream3, 3, DMA2_Channel3_IRQn>;
