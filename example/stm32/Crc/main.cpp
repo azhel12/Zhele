@@ -11,7 +11,7 @@ int main()
     uint32_t polynom = Zhele::Crc::GetPolynom();
 
     uint8_t data[] = "123456789";
-    uint32_t crc = Zhele::Crc::CalculateCrc32(data, sizeof(data));
+    uint32_t crc = Zhele::Crc::CalculateCrc32(data);
 
     for(;;)
     {
