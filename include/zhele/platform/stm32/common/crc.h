@@ -10,6 +10,7 @@
 #define ZHELE_PLATFORM_STM32_COMMON_CRC_H
 
 #include <stdint.h>
+#include <span>
 #include <type_traits>
 
 namespace Zhele::Private
@@ -23,6 +24,7 @@ namespace Zhele::Private
          *  Nothing
         */
         static void Reset();
+        static uint32_t ReflectIfNeeded(uint32_t word);
     public:
     #if defined (CRC_POL_POL)
         enum class PolynomSize {
@@ -52,15 +54,13 @@ namespace Zhele::Private
         */
         static void SetPolynom(auto polynom);
 
-        
-        /**
-         * @brief Calculates CRC32 checksum for given data and polynom
-         * 
-         * @param [in] data Data pointer
-         * @param [in] size Data size
-         * 
-         * @returns CRC32
-        */
+        /// Calculate CRC32 with the specified polynomial over possibly unaligned bytes.
+        static uint32_t CalculateCrc32(uint32_t polynom, std::span<const uint8_t> data);
+
+        /// Calculate CRC32 with the specified polynomial over caller-aligned words.
+        static uint32_t CalculateCrc32(uint32_t polynom, std::span<const uint32_t> data);
+
+        [[deprecated("Use CalculateCrc32(polynom, std::span<const uint8_t>)")]]
         static uint32_t CalculateCrc32(uint32_t polynom, const uint8_t* data, unsigned size);
     #endif
 
@@ -98,14 +98,13 @@ namespace Zhele::Private
         */
         static uint32_t GetInitialValue();
 
-        /**
-         * @brief Calculates CRC32 checksum for given data
-         * 
-         * @param [in] data Data pointer
-         * @param [in] size Data size
-         * 
-         * @returns CRC32
-        */
+        /// Calculate CRC32 over bytes with no alignment requirement.
+        static uint32_t CalculateCrc32(std::span<const uint8_t> data);
+
+        /// Calculate CRC32 directly over caller-aligned words in native byte order.
+        static uint32_t CalculateCrc32(std::span<const uint32_t> data);
+
+        [[deprecated("Use CalculateCrc32(std::span<const uint8_t>)")]]
         static uint32_t CalculateCrc32(const uint8_t* data, unsigned size);
 
         /**

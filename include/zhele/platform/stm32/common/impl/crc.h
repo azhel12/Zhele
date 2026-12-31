@@ -29,13 +29,24 @@ namespace Zhele::Private
     }
 
     template<typename _Clock>
-    inline uint32_t Crc32<_Clock>::CalculateCrc32(uint32_t polynom, const uint8_t* data, unsigned size)
+    inline uint32_t Crc32<_Clock>::CalculateCrc32(uint32_t polynom, std::span<const uint8_t> data)
     {
         SetPolynom(polynom);
-        return CalculateCrc32(data, size);
+        return CalculateCrc32(data);
     }
-#else
 
+    template<typename _Clock>
+    inline uint32_t Crc32<_Clock>::CalculateCrc32(uint32_t polynom, std::span<const uint32_t> data)
+    {
+        SetPolynom(polynom);
+        return CalculateCrc32(data);
+    }
+
+    template<typename _Clock>
+    inline uint32_t Crc32<_Clock>::CalculateCrc32(uint32_t polynom, const uint8_t* data, unsigned size)
+    {
+        return CalculateCrc32(polynom, std::span<const uint8_t>{data, size});
+    }
 #endif
 
 #if defined (CRC_INIT_INIT)
@@ -77,39 +88,58 @@ namespace Zhele::Private
     }
 
     template<typename _Clock>
-    inline uint32_t Crc32<_Clock>::CalculateCrc32(const uint8_t* data, unsigned size)
+    inline uint32_t Crc32<_Clock>::ReflectIfNeeded(uint32_t word)
+    {
+#if defined (CRC_CR_REV_IN) && defined (CRC_CR_REV_OUT)
+        return word;
+#else
+        return __RBIT(word);
+#endif
+    }
+
+    template<typename _Clock>
+    inline uint32_t Crc32<_Clock>::CalculateCrc32(std::span<const uint8_t> data)
     {
         Reset();
-        const uint32_t* data_aligned = reinterpret_cast<const uint32_t*>(data);
-
-#if defined (CRC_CR_REV_IN) && defined (CRC_CR_REV_OUT)
-        for (int i = 0; i < (size / sizeof(uint32_t)); ++i) {
-            CRC->DR = data_aligned[i];
+        while (data.size() >= sizeof(uint32_t)) {
+            const uint32_t word = uint32_t(data[0])
+                                | (uint32_t(data[1]) << 8)
+                                | (uint32_t(data[2]) << 16)
+                                | (uint32_t(data[3]) << 24);
+            CRC->DR = ReflectIfNeeded(word);
+            data = data.subspan(sizeof(word));
         }
 
-        uint32_t result = CRC->DR;
-        unsigned bits_remain = (size % sizeof(uint32_t)) * std::numeric_limits<uint8_t>::digits;
-        if (bits_remain) {
+        uint32_t result = ReflectIfNeeded(CRC->DR);
+        if (!data.empty()) {
+            uint32_t tail = 0;
+            unsigned bits = 0;
+            for (uint8_t byte : data) {
+                tail |= uint32_t(byte) << bits;
+                bits += std::numeric_limits<uint8_t>::digits;
+            }
+            // Clear the accumulator and feed only the remaining bits mixed with the CRC.
             CRC->DR = CRC->DR;
-            CRC->DR = ((data_aligned[size / sizeof(uint32_t)] & (0xFFFFFFFF >> (32 - bits_remain))) ^ result) << (32 - bits_remain);
-            result = (result >> bits_remain) ^ CRC->DR;
+            CRC->DR = ReflectIfNeeded((tail ^ result) << (32 - bits));
+            result = (result >> bits) ^ ReflectIfNeeded(CRC->DR);
         }
-#else
-        for (int i = 0; i < (size / sizeof(uint32_t)); ++i) {
-            CRC->DR = __RBIT(data_aligned[i]);
-        }
-
-
-        uint32_t result = __RBIT(CRC->DR);
-        unsigned bits_remain = (size % sizeof(uint32_t)) * std::numeric_limits<uint8_t>::digits;
-        if (bits_remain) {
-            CRC->DR = CRC->DR;
-            CRC->DR = __RBIT((data_aligned[size / sizeof(uint32_t)] & (0xFFFFFFFF >> (32 - bits_remain))) ^ result) >> (32 - bits_remain);
-            result = (result >> bits_remain) ^ __RBIT(CRC->DR);
-        }
-#endif
-
         return ~result;
+    }
+
+    template<typename _Clock>
+    inline uint32_t Crc32<_Clock>::CalculateCrc32(std::span<const uint32_t> data)
+    {
+        Reset();
+        for (uint32_t word : data) {
+            CRC->DR = ReflectIfNeeded(word);
+        }
+        return ~ReflectIfNeeded(CRC->DR);
+    }
+
+    template<typename _Clock>
+    inline uint32_t Crc32<_Clock>::CalculateCrc32(const uint8_t* data, unsigned size)
+    {
+        return CalculateCrc32(std::span<const uint8_t>{data, size});
     }
 
     template<typename _Clock>
